@@ -1,0 +1,203 @@
+--- 
+title: "Sleep and Late-Night Phone Habits"
+author: "Kevin Nguyen, Laiya Marrow, Ojal Bhattarai, Rajath Babu Krishna"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx:
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(knitr)
+
+source("R/functions.R")
+```
+
+## Introduction
+
+
+
+## Data
+
+
+
+## Wrangling
+
+Our three questions compare mean total sleep hours across groups of three
+factors. These factors are chronotype, the app used in bed, and whether a blue-light filter was
+on or off. We did some wrangling to make one clean dataset in order to compare all three groups.
+
+### Load the raw data
+
+```{r}
+
+sleep_raw <- read_csv("data/raw/bedtime_screentime_sleep_debt.csv")
+```
+
+### Checking for missing values
+Before cleaning, we count missing values in every column and decide what to do with them based on that information
+
+```{r}
+#| label: check-missing
+
+missing_per_column <- colSums(is.na(sleep_raw))
+missing_per_column
+```
+
+### Keep only the variables we use
+
+
+```{r}
+
+sleep_selected <- sleep_raw |>
+  select(
+    user_id,
+    chronotype,
+    primary_bedtime_app,
+    blue_light_filter_active,
+    total_sleep_hours
+  )
+```
+
+### Recode the grouping variables
+
+The variable blue_light_filter_active is stored as 0 and 1, which would print badly in
+tables and graphs. Because of this I recoded it as "Filter off" and "Filter on". We also
+turn chronotype and app into factors with an order (earliest to latest
+chronotype, and apps from short-form video to reading) so they appear in that
+order in every table and figure just so its easier to read and interpret. 
+
+```{r}
+
+sleep_recoded <- sleep_selected |>
+  mutate(
+    filter_group = if_else(
+      blue_light_filter_active == 1,
+      "Filter on",
+      "Filter off"
+    ),
+    filter_group = factor(filter_group, levels = c("Filter off", "Filter on")),
+    chronotype = factor(
+      chronotype,
+      levels = c("Morning Lark", "Intermediate", "Night Owl")
+    ),
+    primary_bedtime_app = factor(
+      primary_bedtime_app,
+      levels = c(
+        "TikTok / Reels",
+        "Instagram / Reddit",
+        "YouTube",
+        "Streaming (Netflix/Hulu)",
+        "Messaging / Chat",
+        "News / Reading"
+      )
+    )
+  ) |>
+  select(-blue_light_filter_active)
+```
+
+We check that no values were lost when making the factors: a spelling
+mismatch would turn a group into NA which is something we do not want
+
+```{r}
+
+sum(is.na(sleep_recoded$chronotype))
+sum(is.na(sleep_recoded$primary_bedtime_app))
+count(sleep_recoded, filter_group)
+```
+
+### Removing impossible sleep values
+
+A night's sleep must be between 0 and 24 hours. We filter out anything
+outside that range in case the simulation produced errors.
+
+```{r}
+
+sleep_clean <- sleep_recoded |>
+  filter(total_sleep_hours > 0, total_sleep_hours < 24)
+```
+
+
+### Summarise sleep by group with our function
+
+We need the same summary (count, mean and standard deviation of sleep hours)
+for each of our three factors. Instead of copying the same code three times,
+we wrote a function, `summarise_sleep()`, where I saved in functions.R and loaded
+in the chunk. It takes the data and one grouping column and returns one
+row per group.
+
+```{r}
+
+sleep_by_chronotype <- summarise_sleep(sleep_clean, chronotype)
+sleep_by_app <- summarise_sleep(sleep_clean, primary_bedtime_app)
+sleep_by_filter <- summarise_sleep(sleep_clean, filter_group)
+```
+
+### The cleaned data
+
+
+```{r}
+
+glimpse(sleep_clean)
+```
+
+@tbl-variables describes each variable in the cleaned data.
+
+```{r}
+#| label: tbl-variables
+#| tbl-cap: "Variables used in the analysis (cleaned data)"
+
+variable_table <- tibble(
+  Variable = names(sleep_clean),
+  Type = c("Character", "Factor", "Factor", "Numeric", "Factor"),
+  Units = c("None", "None", "None", "Hours", "None"),
+  Meaning = c(
+    "Unique ID for each simulated person",
+    "Sleep timing type: Morning Lark, Intermediate or Night Owl",
+    "Main app used in bed before sleep (6 categories)",
+    "Total hours of sleep in the night",
+    "Whether a blue-light filter was on (recoded from 0/1)"
+  )
+)
+
+kable(variable_table)
+```
+
+The outcome is `total_sleep_hours`; the other three non-ID variables are the
+groups we compare.
+
+## Exploring
+
+
+
+## Analysis
+
+
+
+## Graphics
+
+
+
+## Conclusion
+
+
+
+## AI Use
+
+
+
+## References
+
+Talwar, S. (2026). *The Bedtime Addiction: Sleep Debt & Screen Time*
+[Data set]. Kaggle.
+<https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits>
