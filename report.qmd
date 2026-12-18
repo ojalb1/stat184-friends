@@ -12,6 +12,9 @@ execute:
   echo: true
   warning: false
   message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
 ```{r}
@@ -24,29 +27,45 @@ source("R/functions.R")
 ```
 
 ## Introduction
-This analysis looks at the relationship between sleep and various categorical factors to determine 
-whether these factors have a significant impact on the total number of hours a person gets in a 
-night. There are three questions this analysis seeks to answer. Does chronotype have a significant 
-effect on the number of total sleep hours? Does the app that one uses in bed before sleeping have 
-a significant effect on the number of total sleep hours? Does whether or not one uses a blue light 
-filter while using a phone in bed have a significant effect on the number of total sleep hours?  
-These questions are important because sleep plays a vital role in maintaining good health and 
-well-being. Consistently getting enough sleep supports a higher quality of life. Understanding 
-what factors inhibit or facilitate getting enough sleep allows people to apply this information to 
-their own lives to increase the amount of sleep they are getting.  
-Before starting any analysis, we expected to find that chronotype does have a significant effect 
-on the number of total sleep hours, the app that one uses in bed before sleeping does not have a 
-significant effect on the number of total sleep hours, and whether or not one uses a blue light 
-filter does not have a significant effect on the number of total sleep hours. 
-We will conduct three hypothesis tests, one for each factor of interest. The analysis aims to 
-compare the mean total sleep hours of each group for each factor to determine whether the factor 
-has a significant effect on the number of total sleep hours.
 
+This analysis looks at the relationship between sleep and various
+categorical factors to determine whether these factors have a
+significant impact on the total number of hours a person gets in a
+night. There are three questions this analysis seeks to answer. Does
+chronotype have a significant effect on the number of total sleep hours?
+Does the app that one uses in bed before sleeping have a significant
+effect on the number of total sleep hours? Does whether or not one uses
+a blue light filter while using a phone in bed have a significant effect
+on the number of total sleep hours?\
+These questions are important because sleep plays a vital role in
+maintaining good health and well-being. Consistently getting enough
+sleep supports a higher quality of life. Understanding what factors
+inhibit or facilitate getting enough sleep allows people to apply this
+information to their own lives to increase the amount of sleep they are
+getting.\
+Before starting any analysis, we expected to find that chronotype does
+have a significant effect on the number of total sleep hours, the app
+that one uses in bed before sleeping does not have a significant effect
+on the number of total sleep hours, and whether or not one uses a blue
+light filter does not have a significant effect on the number of total
+sleep hours. We will conduct three hypothesis tests, one for each factor
+of interest. The analysis aims to compare the mean total sleep hours of
+each group for each factor to determine whether the factor has a
+significant effect on the number of total sleep hours.
 
 ## Data
-Our data is *The Bedtime Addiction: Sleep Debt & Screen Time*, a data set posted on Kaggle by Samar Talwar (<https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits>). It is not survey data from real people. The author generated it with a computer simulation "grounded in standard biophysical scaling": the simulation creates people with random ages, jobs, chronotypes and evening phone habits, then calculates their sleep from rules the author wrote (for example, a bright screen and more minutes on the phone lower sleep, and a blue-light filter reduces that effect). We downloaded the CSV file from Kaggle in December 2026 and saved it, unchanged, in `data/raw`.
 
-
+Our data is *The Bedtime Addiction: Sleep Debt & Screen Time*, a data
+set posted on Kaggle by Samar Talwar
+(<https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits>).
+It is not survey data from real people. The author generated it with a
+computer simulation "grounded in standard biophysical scaling": the
+simulation creates people with random ages, jobs, chronotypes and
+evening phone habits, then calculates their sleep from rules the author
+wrote (for example, a bright screen and more minutes on the phone lower
+sleep, and a blue-light filter reduces that effect). We downloaded the
+CSV file from Kaggle in December 2026 and saved it, unchanged, in
+`data/raw`.
 
 ```{r}
 #| label: load-data
@@ -55,8 +74,8 @@ sleep_raw <- read_csv("data/raw/bedtime_screentime_sleep_debt.csv")
 ```
 
 Each row represents one simulated person. The data has
-`r nrow(sleep_raw)` rows and `r ncol(sleep_raw)` columns. Here is a first
-look at the raw data:
+`r nrow(sleep_raw)` rows and `r ncol(sleep_raw)` columns. Here is a
+first look at the raw data:
 
 ```{r}
 #| label: glimpse-raw
@@ -64,8 +83,8 @@ look at the raw data:
 glimpse(sleep_raw)
 ```
 
-@tbl-variables describes the variables we use. The other columns (such as
-caffeine, exercise and fatigue score) are not part of our questions.
+@tbl-variables describes the variables we use. The other columns (such
+as caffeine, exercise and fatigue score) are not part of our questions.
 
 ```{r}
 #| label: tbl-variables
@@ -95,17 +114,29 @@ kable(variable_table)
 ```
 
 ## Who or what is missing.
-Because the data is simulated, no real people are in it, so our results describe the simulation's rules rather than real sleep. The simulated people are all adults, aged `r min(sleep_raw$age)` to `r max(sleep_raw$age)`, so teenagers and children are not represented. Only `r sum(sleep_raw$gender == "Non-Binary")` people are listed as non-binary, and every person uses their phone in bed for at least `r min(sleep_raw$bedtime_phone_minutes)` minute, so people who do not use a phone before sleep are not included. The data also has no information on where people live or on health conditions that affect sleep.
 
+Because the data is simulated, no real people are in it, so our results
+describe the simulation's rules rather than real sleep. The simulated
+people are all adults, aged `r min(sleep_raw$age)` to
+`r max(sleep_raw$age)`, so teenagers and children are not represented.
+Only `r sum(sleep_raw$gender == "Non-Binary")` people are listed as
+non-binary, and every person uses their phone in bed for at least
+`r min(sleep_raw$bedtime_phone_minutes)` minute, so people who do not
+use a phone before sleep are not included. The data also has no
+information on where people live or on health conditions that affect
+sleep.
 
 ## Wrangling
 
-Our three questions compare mean total sleep hours across groups of three
-factors. These factors are chronotype, the app used in bed, and whether a blue-light filter was
-on or off. We did some wrangling to make one clean dataset in order to compare all three groups.
+Our three questions compare mean total sleep hours across groups of
+three factors. These factors are chronotype, the app used in bed, and
+whether a blue-light filter was on or off. We did some wrangling to make
+one clean dataset in order to compare all three groups.
 
 ### Checking for missing values
-Before cleaning, we count missing values in every column and decide what to do with them based on that information
+
+Before cleaning, we count missing values in every column and decide what
+to do with them based on that information
 
 ```{r}
 #| label: check-missing
@@ -115,7 +146,6 @@ missing_per_column
 ```
 
 ### Keep only the variables we use
-
 
 ```{r}
 #| label: select-variables
@@ -131,11 +161,12 @@ sleep_selected <- sleep_raw |>
 
 ### Recode the grouping variables
 
-The variable blue_light_filter_active is stored as 0 and 1, which would print badly in
-tables and graphs. Because of this I recoded it as "Filter off" and "Filter on". We also
-turn chronotype and app into factors with an order (earliest to latest
-chronotype, and apps from short-form video to reading) so they appear in that
-order in every table and figure just so its easier to read and interpret. 
+The variable blue_light_filter_active is stored as 0 and 1, which would
+print badly in tables and graphs. Because of this I recoded it as
+"Filter off" and "Filter on". We also turn chronotype and app into
+factors with an order (earliest to latest chronotype, and apps from
+short-form video to reading) so they appear in that order in every table
+and figure just so its easier to read and interpret.
 
 ```{r}
 #| label: recode-group
@@ -187,14 +218,13 @@ sleep_clean <- sleep_recoded |>
   filter(total_sleep_hours > 0, total_sleep_hours < 24)
 ```
 
-
 ### Summarise sleep by group with our function
 
-We need the same summary (count, mean and standard deviation of sleep hours)
-for each of our three factors. Instead of copying the same code three times,
-we wrote a function, `summarise_sleep()`, where I saved in functions.R and loaded
-in the chunk. It takes the data and one grouping column and returns one
-row per group.
+We need the same summary (count, mean and standard deviation of sleep
+hours) for each of our three factors. Instead of copying the same code
+three times, we wrote a function, `summarise_sleep()`, where I saved in
+functions.R and loaded in the chunk. It takes the data and one grouping
+column and returns one row per group.
 
 ```{r}
 #| label: summarise-groups
@@ -205,14 +235,13 @@ sleep_by_filter <- summarise_sleep(sleep_clean, filter_group)
 
 ### The cleaned data
 
-
 ```{r}
 #| label: glimpse-clean
 glimpse(sleep_clean)
 ```
 
-
 ## Exploring
+
 Before testing anything, we look at the outcome, total sleep hours, for
 everyone together and then by group.
 
@@ -264,23 +293,24 @@ min_sleep <- min(sleep_clean$total_sleep_hours)
 n_at_min <- sum(sleep_clean$total_sleep_hours == min_sleep)
 ```
 
-**Shape.** @fig-sleep-hist shows that total sleep is roughly symmetric and
-bell-shaped. **Center.** The mean is
+**Shape.** @fig-sleep-hist shows that total sleep is roughly symmetric
+and bell-shaped. **Center.** The mean is
 `r round(overall_summary$Mean, 2)` hours and the median is
-`r round(overall_summary$Median, 2)` hours; because they are so close, the
-distribution is not noticeably skewed. **Spread.** The standard deviation is
-`r round(overall_summary$SD, 2)` hours, and the middle half of people sleep
-between `r round(sleep_q1, 2)` and `r round(sleep_q3, 2)` hours.
+`r round(overall_summary$Median, 2)` hours; because they are so close,
+the distribution is not noticeably skewed. **Spread.** The standard
+deviation is `r round(overall_summary$SD, 2)` hours, and the middle half
+of people sleep between `r round(sleep_q1, 2)` and
+`r round(sleep_q3, 2)` hours.
 
 **Unusual values.** Using the 1.5 × IQR rule, there are `r n_outliers`
-outliers. The one unusual feature is a spike at the lowest value: `r n_at_min`
-people have exactly `r min_sleep` hours, far more than any nearby value. This
-looks like a minimum built into the simulation rather than a data error, so we
-keep these rows, but it means the simulation never produces less sleep than
-this.
+outliers. The one unusual feature is a spike at the lowest value:
+`r n_at_min` people have exactly `r min_sleep` hours, far more than any
+nearby value. This looks like a minimum built into the simulation rather
+than a data error, so we keep these rows, but it means the simulation
+never produces less sleep than this.
 
-Next we compare groups. @tbl-group-summary combines the three summaries our
-`summarise_sleep()` function made in the Wrangling section.
+Next we compare groups. @tbl-group-summary combines the three summaries
+our `summarise_sleep()` function made in the Wrangling section.
 
 ```{r}
 #| label: tbl-group-summary
@@ -304,37 +334,37 @@ kable(
 ```
 
 The biggest differences are by chronotype: Morning Larks average
-`r round(sleep_by_chronotype$mean_sleep[1], 2)` hours, while Night Owls average
-`r round(sleep_by_chronotype$mean_sleep[3], 2)` hours. The six apps are much
-closer together, from
+`r round(sleep_by_chronotype$mean_sleep[1], 2)` hours, while Night Owls
+average `r round(sleep_by_chronotype$mean_sleep[3], 2)` hours. The six
+apps are much closer together, from
 `r round(min(sleep_by_app$mean_sleep), 2)` to
-`r round(max(sleep_by_app$mean_sleep), 2)` hours. People with the filter on
-average `r round(sleep_by_filter$mean_sleep[2], 2)` hours, compared with
-`r round(sleep_by_filter$mean_sleep[1], 2)` hours with it off. The standard
-deviations are similar across groups (about 1 to 1.5 hours), and every group
-has at least `r min(group_summary$n)` people. The Analysis section tests
-whether these differences are larger than chance.
-
+`r round(max(sleep_by_app$mean_sleep), 2)` hours. People with the filter
+on average `r round(sleep_by_filter$mean_sleep[2], 2)` hours, compared
+with `r round(sleep_by_filter$mean_sleep[1], 2)` hours with it off. The
+standard deviations are similar across groups (about 1 to 1.5 hours),
+and every group has at least `r min(group_summary$n)` people. The
+Analysis section tests whether these differences are larger than chance.
 
 ## Analysis
+
 We test each of our three questions with a hypothesis test at the 0.05
-significance level. Chronotype and bedtime app have more than two groups, so we
-use a one-way ANOVA for each. The blue-light filter has two groups, so we use a
-two-sample t-test.
+significance level. Chronotype and bedtime app have more than two
+groups, so we use a one-way ANOVA for each. The blue-light filter has
+two groups, so we use a two-sample t-test.
 
 **Do the methods fit the data?** Every group has at least
-`r min(group_summary$n)` people (@tbl-group-summary), so the samples are large.
-@fig-sleep-hist shows that sleep hours are roughly bell-shaped with no
-outliers, and the standard deviations within groups are similar (from
-`r round(min(group_summary$sd_sleep), 2)` to
+`r min(group_summary$n)` people (@tbl-group-summary), so the samples are
+large. @fig-sleep-hist shows that sleep hours are roughly bell-shaped
+with no outliers, and the standard deviations within groups are similar
+(from `r round(min(group_summary$sd_sleep), 2)` to
 `r round(max(group_summary$sd_sleep), 2)` hours), so the equal-spread
-assumption of ANOVA is reasonable. With samples this large, the tests are not
-sensitive to small departures from a normal shape.
+assumption of ANOVA is reasonable. With samples this large, the tests
+are not sensitive to small departures from a normal shape.
 
 ### Question 1: Chronotype
 
-- $H_0$: mean total sleep is the same for Morning Larks, Intermediates and
-  Night Owls ($\mu_{lark} = \mu_{inter} = \mu_{owl}$).
+- $H_0$: mean total sleep is the same for Morning Larks, Intermediates
+  and Night Owls ($\mu_{lark} = \mu_{inter} = \mu_{owl}$).
 - $H_A$: at least one chronotype has a different mean.
 
 ```{r}
@@ -351,8 +381,8 @@ chronotype_tukey <- TukeyHSD(chronotype_test)$chronotype
 
 The ANOVA gives F = `r round(chronotype_f, 1)` and
 `r format_p(chronotype_p)`, so we reject $H_0$. To see which chronotypes
-differ, we use Tukey's method, which gives a 95% confidence interval for each
-pair of groups (@tbl-tukey-chronotype).
+differ, we use Tukey's method, which gives a 95% confidence interval for
+each pair of groups (@tbl-tukey-chronotype).
 
 ```{r}
 #| label: tbl-tukey-chronotype
@@ -367,12 +397,12 @@ kable(
 ```
 
 Every pair is different. Night Owls sleep about
-`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "diff"]), 2)` hours
-less than Morning Larks (95% CI
+`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "diff"]), 2)`
+hours less than Morning Larks (95% CI
 `r round(abs(chronotype_tukey["Night Owl-Morning Lark", "upr"]), 2)` to
-`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "lwr"]), 2)` hours).
-**In plain words: chronotype makes a large difference to sleep in this data,
-as we expected.**
+`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "lwr"]), 2)`
+hours). **In plain words: chronotype makes a large difference to sleep
+in this data, as we expected.**
 
 ### Question 2: Bedtime app
 
@@ -397,10 +427,11 @@ app_tukey_significant <- app_tukey |>
   filter(`p adj` < 0.05)
 ```
 
-The ANOVA gives F = `r round(app_f, 2)` and `r format_p(app_p)`, so we reject
-$H_0$: the app means are not all equal. However, Tukey's method finds only
-`r nrow(app_tukey_significant)` of the `r nrow(app_tukey)` pairs are
-significantly different (@tbl-tukey-app), and both involve TikTok / Reels.
+The ANOVA gives F = `r round(app_f, 2)` and `r format_p(app_p)`, so we
+reject $H_0$: the app means are not all equal. However, Tukey's method
+finds only `r nrow(app_tukey_significant)` of the `r nrow(app_tukey)`
+pairs are significantly different (@tbl-tukey-app), and both involve
+TikTok / Reels.
 
 ```{r}
 #| label: tbl-tukey-app
@@ -415,10 +446,10 @@ kable(
 ```
 
 The largest of these differences is only about
-`r round(max(abs(app_tukey_significant$diff)) * 60)` minutes.
-**In plain words: the app people use in bed is linked to sleep, which we did
-not expect, but the differences are small. TikTok / Reels users sleep a little
-less than people who stream or read.**
+`r round(max(abs(app_tukey_significant$diff)) * 60)` minutes. **In plain
+words: the app people use in bed is linked to sleep, which we did not
+expect, but the differences are small. TikTok / Reels users sleep a
+little less than people who stream or read.**
 
 ### Question 3: Blue-light filter
 
@@ -446,27 +477,28 @@ People with the filter on sleep `r round(filter_diff, 2)` hours more on
 average, about `r round(filter_diff * 60)` minutes (95% CI
 `r round(filter_test$conf.int[1], 2)` to
 `r round(filter_test$conf.int[2], 2)` hours; t =
-`r round(filter_test$statistic, 2)`, `r format_p(filter_test$p.value)`). We
-reject $H_0$. **In plain words: using a blue-light filter is linked to slightly
-more sleep. We expected no difference; the difference is real in this data but
-small, a few minutes a night.**
+`r round(filter_test$statistic, 2)`, `r format_p(filter_test$p.value)`).
+We reject $H_0$. **In plain words: using a blue-light filter is linked
+to slightly more sleep. We expected no difference; the difference is
+real in this data but small, a few minutes a night.**
 
 ### Association, not cause
 
 These results show association, not cause. Nobody was assigned to a
 chronotype, an app or a filter setting, so other differences between the
-groups could explain the gaps. More importantly, the data is simulated: the
-author built rules linking these variables to sleep, so our tests mostly
-recover those rules rather than showing what happens to real people. Also,
-with `r nrow(sleep_clean)` people even very small differences become
-statistically significant, so the size of each difference matters more than
-the p-value.
-
+groups could explain the gaps. More importantly, the data is simulated:
+the author built rules linking these variables to sleep, so our tests
+mostly recover those rules rather than showing what happens to real
+people. Also, with `r nrow(sleep_clean)` people even very small
+differences become statistically significant, so the size of each
+difference matters more than the p-value.
 
 ## Graphics
-To compare all three factors side by side, we first reshape the data so that
-the three grouping variables are stacked in one column. `pivot_longer()` turns
-each person's row into three rows, one per factor.
+
+To compare all three factors side by side, we first reshape the data so
+that the three grouping variables are stacked in one column.
+`pivot_longer()` turns each person's row into three rows, one per
+factor.
 
 ```{r}
 #| label: reshape-long
@@ -502,8 +534,8 @@ sleep_long <- sleep_clean |>
   )
 ```
 
-The long data has `r nrow(sleep_long)` rows: `r nrow(sleep_clean)` people
-times 3 factors.
+The long data has `r nrow(sleep_long)` rows: `r nrow(sleep_clean)`
+people times 3 factors.
 
 ```{r}
 #| label: fig-boxplots
@@ -523,14 +555,14 @@ ggplot(sleep_long, aes(x = group, y = total_sleep_hours)) +
   theme(axis.text.x = element_text(angle = 30, hjust = 1))
 ```
 
-@fig-boxplots compares the groups for all three factors on the same scale.
-What to notice: the chronotype boxes step down clearly from Morning Lark to
-Night Owl, while the boxes for the apps and for the filter overlap almost
-completely, even though the Analysis found those differences statistically
-significant.
+@fig-boxplots compares the groups for all three factors on the same
+scale. What to notice: the chronotype boxes step down clearly from
+Morning Lark to Night Owl, while the boxes for the apps and for the
+filter overlap almost completely, even though the Analysis found those
+differences statistically significant.
 
-@fig-narrative makes our main point. Each dot is a group's mean sleep, with a
-line showing its 95% confidence interval.
+@fig-narrative makes our main point. Each dot is a group's mean sleep,
+with a line showing its 95% confidence interval.
 
 ```{r}
 #| label: fig-narrative
@@ -582,21 +614,65 @@ ggplot(group_means, aes(x = mean_sleep, y = Group, color = Factor)) +
 ```
 
 What to notice: the three chronotype means are spread across
-`r round(chronotype_range, 1)` hours, while all eight phone-habit groups (apps
-and filter) sit within a few tenths of an hour of each other. Being a night owl
-is linked to far less sleep than any phone habit in this data.
-
+`r round(chronotype_range, 1)` hours, while all eight phone-habit groups
+(apps and filter) sit within a few tenths of an hour of each other.
+Being a night owl is linked to far less sleep than any phone habit in
+this data.
 
 ## Conclusion
 
+**Does chronotype affect total sleep?** Yes, strongly. Night Owls
+average `r round(sleep_by_chronotype$mean_sleep[3], 2)` hours of sleep
+and Morning Larks `r round(sleep_by_chronotype$mean_sleep[1], 2)` hours,
+and every pair of chronotypes differs (`r format_p(chronotype_p)`). We
+are confident in this result: the difference is large and the intervals
+are narrow.
 
+**Does the app used in bed affect total sleep?** Only slightly. The
+ANOVA was significant (`r format_p(app_p)`), but only TikTok / Reels
+differed from streaming and reading, by at most about
+`r round(max(abs(app_tukey_significant$diff)) * 60)` minutes. We are
+confident the difference exists in this data, but it is too small to
+matter much.
+
+**Does a blue-light filter affect total sleep?** Slightly. People with
+the filter on sleep about `r round(filter_diff * 60)` more minutes a
+night (`r format_p(filter_test$p.value)`). We expected no difference;
+the effect is real in this data but small.
+
+Overall, *when* a person sleeps matters far more than what they do on
+their phone before bed (@fig-narrative).
+
+**Limitations.**
+
+1.  The data is simulated. The author created the people and the rules
+    that link phone habits to sleep, so our results describe the
+    simulation, not real people. A real study could find different
+    effects, or none.
+2.  Because the data is observational, our results show association, not
+    cause. For example, night owls might differ from morning larks in
+    other ways that affect sleep.
+3.  With `r nrow(sleep_clean)` people, even tiny differences are
+    statistically significant, so a small p-value does not mean a
+    difference is important.
+4.  The simulation has a minimum of `r min_sleep` hours of sleep, so
+    `r n_at_min` people are stuck at that floor and the lowest sleep
+    values are not realistic.
+
+**Next steps.** With more time, we would repeat the analysis on real
+survey data about sleep and phone use, and fit one model with all three
+factors together to see whether the app and filter effects remain once
+chronotype is taken into account.
 
 ## AI Use
 
+Kevin used AI to figure out how to use Github with Rstudios. O also used
+it to debug code for Wrangling.
 
+![](images/clipboard-779419916.png)
 
 ## References
 
 Talwar, S. (2026). *The Bedtime Addiction: Sleep Debt & Screen Time*
-[Data set]. Kaggle.
+\[Data set\]. Kaggle.
 <https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits>
