@@ -464,7 +464,127 @@ the p-value.
 
 
 ## Graphics
+To compare all three factors side by side, we first reshape the data so that
+the three grouping variables are stacked in one column. `pivot_longer()` turns
+each person's row into three rows, one per factor.
 
+```{r}
+#| label: reshape-long
+
+sleep_long <- sleep_clean |>
+  mutate(
+    chronotype = as.character(chronotype),
+    primary_bedtime_app = as.character(primary_bedtime_app),
+    filter_group = as.character(filter_group)
+  ) |>
+  pivot_longer(
+    cols = c(chronotype, primary_bedtime_app, filter_group),
+    names_to = "factor",
+    values_to = "group"
+  ) |>
+  mutate(
+    factor = recode(
+      factor,
+      chronotype = "Chronotype",
+      primary_bedtime_app = "Bedtime app",
+      filter_group = "Blue-light filter"
+    ),
+    factor = factor(
+      factor,
+      levels = c("Chronotype", "Bedtime app", "Blue-light filter")
+    ),
+    group = factor(
+      group,
+      levels = c(levels(sleep_clean$chronotype),
+                 levels(sleep_clean$primary_bedtime_app),
+                 levels(sleep_clean$filter_group))
+    )
+  )
+```
+
+The long data has `r nrow(sleep_long)` rows: `r nrow(sleep_clean)` people
+times 3 factors.
+
+```{r}
+#| label: fig-boxplots
+#| fig-cap: "Total sleep hours by chronotype, bedtime app and blue-light filter. Source: Talwar, Kaggle."
+#| fig-alt: "Three panels of boxplots of total sleep hours. In the chronotype panel, the boxes step down clearly from Morning Lark (highest) to Intermediate to Night Owl (lowest). In the bedtime app panel, the six boxes are almost at the same height. In the blue-light filter panel, the two boxes are almost at the same height."
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(sleep_long, aes(x = group, y = total_sleep_hours)) +
+  geom_boxplot(fill = "lightblue") +
+  facet_wrap(~ factor, scales = "free_x") +
+  labs(
+    x = NULL,
+    y = "Total sleep hours"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+@fig-boxplots compares the groups for all three factors on the same scale.
+What to notice: the chronotype boxes step down clearly from Morning Lark to
+Night Owl, while the boxes for the apps and for the filter overlap almost
+completely, even though the Analysis found those differences statistically
+significant.
+
+@fig-narrative makes our main point. Each dot is a group's mean sleep, with a
+line showing its 95% confidence interval.
+
+```{r}
+#| label: fig-narrative
+#| fig-cap: "Mean total sleep hours with 95% confidence intervals for each group. Source: Talwar, The Bedtime Addiction: Sleep Debt & Screen Time (Kaggle, simulated data)."
+#| fig-alt: "Dot plot of mean sleep hours for each group, with short horizontal lines for 95% confidence intervals. The three chronotype dots are spread far apart, from about 5.0 hours for Night Owls to about 7.4 hours for Morning Larks. The six app dots and the two filter dots are bunched closely together between about 6.2 and 6.4 hours. A note says that chronotype spans 2.4 hours while the filter difference is about 7 minutes."
+#| fig-width: 9
+#| fig-height: 5.5
+
+group_means <- group_summary |>
+  mutate(
+    lower = mean_sleep - 1.96 * sd_sleep / sqrt(n),
+    upper = mean_sleep + 1.96 * sd_sleep / sqrt(n),
+    Factor = factor(
+      Factor,
+      levels = c("Chronotype", "Bedtime app", "Blue-light filter")
+    ),
+    Group = factor(Group, levels = rev(unique(Group)))
+  )
+
+chronotype_range <- max(sleep_by_chronotype$mean_sleep) -
+  min(sleep_by_chronotype$mean_sleep)
+
+ggplot(group_means, aes(x = mean_sleep, y = Group, color = Factor)) +
+  geom_errorbarh(aes(xmin = lower, xmax = upper), height = 0.3) +
+  geom_point(size = 3) +
+  annotate(
+    "label",
+    x = 5.05, y = 5,
+    label = paste0(
+      "Chronotype: ", round(chronotype_range, 1), " hours apart\n",
+      "Blue-light filter: ", round(filter_diff * 60), " minutes apart"
+    ),
+    size = 3.2, hjust = 0
+  ) +
+  scale_color_manual(
+    values = c("Chronotype" = "#D55E00",
+               "Bedtime app" = "#0072B2",
+               "Blue-light filter" = "#009E73")
+  ) +
+  labs(
+    title = "When you sleep matters far more than what's on your phone",
+    subtitle = "Mean total sleep hours by group, with 95% confidence intervals",
+    x = "Mean total sleep hours",
+    y = NULL,
+    color = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+What to notice: the three chronotype means are spread across
+`r round(chronotype_range, 1)` hours, while all eight phone-habit groups (apps
+and filter) sit within a few tenths of an hour of each other. Being a night owl
+is linked to far less sleep than any phone habit in this data.
 
 
 ## Conclusion
