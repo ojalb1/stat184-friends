@@ -317,7 +317,150 @@ whether these differences are larger than chance.
 
 
 ## Analysis
+We test each of our three questions with a hypothesis test at the 0.05
+significance level. Chronotype and bedtime app have more than two groups, so we
+use a one-way ANOVA for each. The blue-light filter has two groups, so we use a
+two-sample t-test.
 
+**Do the methods fit the data?** Every group has at least
+`r min(group_summary$n)` people (@tbl-group-summary), so the samples are large.
+@fig-sleep-hist shows that sleep hours are roughly bell-shaped with no
+outliers, and the standard deviations within groups are similar (from
+`r round(min(group_summary$sd_sleep), 2)` to
+`r round(max(group_summary$sd_sleep), 2)` hours), so the equal-spread
+assumption of ANOVA is reasonable. With samples this large, the tests are not
+sensitive to small departures from a normal shape.
+
+### Question 1: Chronotype
+
+- $H_0$: mean total sleep is the same for Morning Larks, Intermediates and
+  Night Owls ($\mu_{lark} = \mu_{inter} = \mu_{owl}$).
+- $H_A$: at least one chronotype has a different mean.
+
+```{r}
+#| label: anova-chronotype
+
+chronotype_test <- aov(total_sleep_hours ~ chronotype, data = sleep_clean)
+chronotype_table <- summary(chronotype_test)[[1]]
+
+chronotype_f <- chronotype_table[["F value"]][1]
+chronotype_p <- chronotype_table[["Pr(>F)"]][1]
+
+chronotype_tukey <- TukeyHSD(chronotype_test)$chronotype
+```
+
+The ANOVA gives F = `r round(chronotype_f, 1)` and
+`r format_p(chronotype_p)`, so we reject $H_0$. To see which chronotypes
+differ, we use Tukey's method, which gives a 95% confidence interval for each
+pair of groups (@tbl-tukey-chronotype).
+
+```{r}
+#| label: tbl-tukey-chronotype
+#| tbl-cap: "Differences in mean sleep between chronotypes (Tukey 95% intervals)"
+
+kable(
+  as_tibble(chronotype_tukey, rownames = "Comparison"),
+  digits = 3,
+  col.names = c("Comparison", "Difference (hours)", "Lower", "Upper",
+                "Adjusted p")
+)
+```
+
+Every pair is different. Night Owls sleep about
+`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "diff"]), 2)` hours
+less than Morning Larks (95% CI
+`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "upr"]), 2)` to
+`r round(abs(chronotype_tukey["Night Owl-Morning Lark", "lwr"]), 2)` hours).
+**In plain words: chronotype makes a large difference to sleep in this data,
+as we expected.**
+
+### Question 2: Bedtime app
+
+- $H_0$: mean total sleep is the same for all six bedtime apps.
+- $H_A$: at least one app has a different mean.
+
+```{r}
+#| label: anova-app
+
+app_test <- aov(total_sleep_hours ~ primary_bedtime_app, data = sleep_clean)
+app_table <- summary(app_test)[[1]]
+
+app_f <- app_table[["F value"]][1]
+app_p <- app_table[["Pr(>F)"]][1]
+
+app_tukey <- as_tibble(
+  TukeyHSD(app_test)$primary_bedtime_app,
+  rownames = "Comparison"
+)
+
+app_tukey_significant <- app_tukey |>
+  filter(`p adj` < 0.05)
+```
+
+The ANOVA gives F = `r round(app_f, 2)` and `r format_p(app_p)`, so we reject
+$H_0$: the app means are not all equal. However, Tukey's method finds only
+`r nrow(app_tukey_significant)` of the `r nrow(app_tukey)` pairs are
+significantly different (@tbl-tukey-app), and both involve TikTok / Reels.
+
+```{r}
+#| label: tbl-tukey-app
+#| tbl-cap: "App pairs with significantly different mean sleep (Tukey 95% intervals)"
+
+kable(
+  app_tukey_significant,
+  digits = 3,
+  col.names = c("Comparison", "Difference (hours)", "Lower", "Upper",
+                "Adjusted p")
+)
+```
+
+The largest of these differences is only about
+`r round(max(abs(app_tukey_significant$diff)) * 60)` minutes.
+**In plain words: the app people use in bed is linked to sleep, which we did
+not expect, but the differences are small. TikTok / Reels users sleep a little
+less than people who stream or read.**
+
+### Question 3: Blue-light filter
+
+- $H_0$: mean total sleep is the same with the filter on and off
+  ($\mu_{on} = \mu_{off}$).
+- $H_A$: the means are different ($\mu_{on} \neq \mu_{off}$).
+
+```{r}
+#| label: t-test-filter
+
+sleep_filter_on <- sleep_clean |>
+  filter(filter_group == "Filter on") |>
+  pull(total_sleep_hours)
+
+sleep_filter_off <- sleep_clean |>
+  filter(filter_group == "Filter off") |>
+  pull(total_sleep_hours)
+
+filter_test <- t.test(sleep_filter_on, sleep_filter_off)
+
+filter_diff <- mean(sleep_filter_on) - mean(sleep_filter_off)
+```
+
+People with the filter on sleep `r round(filter_diff, 2)` hours more on
+average, about `r round(filter_diff * 60)` minutes (95% CI
+`r round(filter_test$conf.int[1], 2)` to
+`r round(filter_test$conf.int[2], 2)` hours; t =
+`r round(filter_test$statistic, 2)`, `r format_p(filter_test$p.value)`). We
+reject $H_0$. **In plain words: using a blue-light filter is linked to slightly
+more sleep. We expected no difference; the difference is real in this data but
+small, a few minutes a night.**
+
+### Association, not cause
+
+These results show association, not cause. Nobody was assigned to a
+chronotype, an app or a filter setting, so other differences between the
+groups could explain the gaps. More importantly, the data is simulated: the
+author built rules linking these variables to sleep, so our tests mostly
+recover those rules rather than showing what happens to real people. Also,
+with `r nrow(sleep_clean)` people even very small differences become
+statistically significant, so the size of each difference matters more than
+the p-value.
 
 
 ## Graphics

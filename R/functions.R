@@ -13,3 +13,15 @@ summarise_sleep <- function(data, group_var) {
       .groups = "drop"
     )
 }
+
+
+# format_p(): takes a p-value (a number) and returns it as text for the
+# report, e.g. "p < 0.001" or "p = 0.023".
+format_p <- function(p_value) {
+  if (p_value < 0.001) {
+    "p < 0.001"
+  } else {
+    paste("p =", round(p_value, 3))
+  }
+}
+
