@@ -2211,9 +2211,9 @@ vertical-align: -.125em;
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#who-or-what-is-missing." id="toc-who-or-what-is-missing." class="nav-link" data-scroll-target="#who-or-what-is-missing.">Who or what is missing.</a></li>
   <li><a href="#wrangling" id="toc-wrangling" class="nav-link" data-scroll-target="#wrangling">Wrangling</a>
   <ul class="collapse">
-  <li><a href="#load-the-raw-data" id="toc-load-the-raw-data" class="nav-link" data-scroll-target="#load-the-raw-data">Load the raw data</a></li>
   <li><a href="#checking-for-missing-values" id="toc-checking-for-missing-values" class="nav-link" data-scroll-target="#checking-for-missing-values">Checking for missing values</a></li>
   <li><a href="#keep-only-the-variables-we-use" id="toc-keep-only-the-variables-we-use" class="nav-link" data-scroll-target="#keep-only-the-variables-we-use">Keep only the variables we use</a></li>
   <li><a href="#recode-the-grouping-variables" id="toc-recode-the-grouping-variables" class="nav-link" data-scroll-target="#recode-the-grouping-variables">Recode the grouping variables</a></li>
@@ -2274,22 +2274,133 @@ vertical-align: -.125em;
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>Our data is <em>The Bedtime Addiction: Sleep Debt &amp; Screen Time</em>, a data set posted on Kaggle by Samar Talwar (<a href="https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits" class="uri">https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits</a>). It is not survey data from real people. The author generated it with a computer simulation “grounded in standard biophysical scaling”: the simulation creates people with random ages, jobs, chronotypes and evening phone habits, then calculates their sleep from rules the author wrote (for example, a bright screen and more minutes on the phone lower sleep, and a blue-light filter reduces that effect). We downloaded the CSV file from Kaggle in December 2026 and saved it, unchanged, in <code>data/raw</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>sleep_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/raw/bedtime_screentime_sleep_debt.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each row represents one simulated person. The data has 8500 rows and 18 columns. Here is a first look at the raw data:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(sleep_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 8,500
+Columns: 18
+$ user_id                  &lt;chr&gt; &quot;USR-00001&quot;, &quot;USR-00002&quot;, &quot;USR-00003&quot;, &quot;USR-0…
+$ age                      &lt;dbl&gt; 29, 58, 41, 36, 23, 23, 20, 49, 36, 40, 18, 6…
+$ gender                   &lt;chr&gt; &quot;Female&quot;, &quot;Female&quot;, &quot;Female&quot;, &quot;Non-Binary&quot;, &quot;…
+$ occupation_type          &lt;chr&gt; &quot;Healthcare / Shift Worker&quot;, &quot;Student&quot;, &quot;Heal…
+$ chronotype               &lt;chr&gt; &quot;Intermediate&quot;, &quot;Intermediate&quot;, &quot;Night Owl&quot;, …
+$ bedtime_phone_minutes    &lt;dbl&gt; 179, 163, 100, 34, 27, 76, 53, 113, 65, 70, 2…
+$ primary_bedtime_app      &lt;chr&gt; &quot;Instagram / Reddit&quot;, &quot;YouTube&quot;, &quot;TikTok / Re…
+$ screen_brightness_pct    &lt;dbl&gt; 54, 76, 59, 52, 82, 39, 32, 34, 35, 63, 49, 7…
+$ blue_light_filter_active &lt;dbl&gt; 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, …
+$ caffeine_post_5pm_mg     &lt;dbl&gt; 0, 92, 45, 97, 0, 136, 0, 39, 0, 115, 0, 91, …
+$ physical_activity_min    &lt;dbl&gt; 21, 72, 23, 49, 38, 42, 64, 58, 25, 59, 34, 7…
+$ sleep_latency_min        &lt;dbl&gt; 84.4, 86.7, 70.5, 38.1, 32.3, 50.6, 36.2, 60.…
+$ total_sleep_hours        &lt;dbl&gt; 3.20, 4.06, 3.20, 6.99, 4.58, 5.87, 4.43, 5.9…
+$ deep_sleep_pct           &lt;dbl&gt; 23.5, 18.0, 18.1, 21.6, 24.1, 21.4, 22.7, 19.…
+$ rem_sleep_pct            &lt;dbl&gt; 22.2, 21.5, 20.5, 22.4, 22.8, 17.5, 19.0, 19.…
+$ morning_alarm_snoozes    &lt;dbl&gt; 7, 7, 7, 1, 4, 4, 6, 3, 1, 4, 2, 4, 2, 1, 0, …
+$ next_day_fatigue_score   &lt;dbl&gt; 10.0, 10.0, 10.0, 1.7, 5.3, 5.0, 6.4, 4.5, 1.…
+$ sleep_debt_category      &lt;chr&gt; &quot;Severe Sleep Debt&quot;, &quot;Severe Sleep Debt&quot;, &quot;Se…</code></pre>
+</div>
+</div>
+<p><a href="#tbl-variables" class="quarto-xref">Table 1</a> describes the variables we use. The other columns (such as caffeine, exercise and fatigue score) are not part of our questions.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>variable_table <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">c</span>(</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;user_id&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;chronotype&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;primary_bedtime_app&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;blue_light_filter_active&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;total_sleep_hours&quot;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Type =</span> <span class="fu">c</span>(<span class="st">&quot;Character&quot;</span>, <span class="st">&quot;Categorical&quot;</span>, <span class="st">&quot;Categorical&quot;</span>, <span class="st">&quot;Binary (0/1)&quot;</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>           <span class="st">&quot;Numeric&quot;</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Units =</span> <span class="fu">c</span>(<span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;Hours&quot;</span>),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Meaning =</span> <span class="fu">c</span>(</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Unique ID for each simulated person&quot;</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Sleep timing type: Morning Lark, Intermediate or Night Owl&quot;</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Main app used in bed before sleep (6 categories)&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;1 if a blue-light filter was on, 0 if it was off&quot;</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Total hours of sleep in the night&quot;</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(variable_table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-variables" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 1: Variables used in our analysis
+</figcaption>
+<div aria-describedby="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 12%">
+<col style="width: 5%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Units</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">user_id</td>
+<td style="text-align: left;">Character</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Unique ID for each simulated person</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">chronotype</td>
+<td style="text-align: left;">Categorical</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Sleep timing type: Morning Lark, Intermediate or Night Owl</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">primary_bedtime_app</td>
+<td style="text-align: left;">Categorical</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Main app used in bed before sleep (6 categories)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">blue_light_filter_active</td>
+<td style="text-align: left;">Binary (0/1)</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">1 if a blue-light filter was on, 0 if it was off</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">total_sleep_hours</td>
+<td style="text-align: left;">Numeric</td>
+<td style="text-align: left;">Hours</td>
+<td style="text-align: left;">Total hours of sleep in the night</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
+<section id="who-or-what-is-missing." class="level2">
+<h2 class="anchored" data-anchor-id="who-or-what-is-missing.">Who or what is missing.</h2>
+<p>Because the data is simulated, no real people are in it, so our results describe the simulation’s rules rather than real sleep. The simulated people are all adults, aged 18 to 65, so teenagers and children are not represented. Only 248 people are listed as non-binary, and every person uses their phone in bed for at least 1 minute, so people who do not use a phone before sleep are not included. The data also has no information on where people live or on health conditions that affect sleep.</p>
 </section>
 <section id="wrangling" class="level2">
 <h2 class="anchored" data-anchor-id="wrangling">Wrangling</h2>
 <p>Our three questions compare mean total sleep hours across groups of three factors. These factors are chronotype, the app used in bed, and whether a blue-light filter was on or off. We did some wrangling to make one clean dataset in order to compare all three groups.</p>
-<section id="load-the-raw-data" class="level3">
-<h3 class="anchored" data-anchor-id="load-the-raw-data">Load the raw data</h3>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>sleep_raw <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/raw/bedtime_screentime_sleep_debt.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
 <section id="checking-for-missing-values" class="level3">
 <h3 class="anchored" data-anchor-id="checking-for-missing-values">Checking for missing values</h3>
 <p>Before cleaning, we count missing values in every column and decide what to do with them based on that information</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>missing_per_column <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">is.na</span>(sleep_raw))</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>missing_per_column</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>missing_per_column <span class="ot">&lt;-</span> <span class="fu">colSums</span>(<span class="fu">is.na</span>(sleep_raw))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>missing_per_column</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                 user_id                      age                   gender 
                        0                        0                        0 
@@ -2309,57 +2420,57 @@ vertical-align: -.125em;
 <section id="keep-only-the-variables-we-use" class="level3">
 <h3 class="anchored" data-anchor-id="keep-only-the-variables-we-use">Keep only the variables we use</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sleep_selected <span class="ot">&lt;-</span> sleep_raw <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    user_id,</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    chronotype,</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    primary_bedtime_app,</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    blue_light_filter_active,</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    total_sleep_hours</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>sleep_selected <span class="ot">&lt;-</span> sleep_raw <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    user_id,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    chronotype,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    primary_bedtime_app,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    blue_light_filter_active,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    total_sleep_hours</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="recode-the-grouping-variables" class="level3">
 <h3 class="anchored" data-anchor-id="recode-the-grouping-variables">Recode the grouping variables</h3>
 <p>The variable blue_light_filter_active is stored as 0 and 1, which would print badly in tables and graphs. Because of this I recoded it as “Filter off” and “Filter on”. We also turn chronotype and app into factors with an order (earliest to latest chronotype, and apps from short-form video to reading) so they appear in that order in every table and figure just so its easier to read and interpret.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sleep_recoded <span class="ot">&lt;-</span> sleep_selected <span class="sc">|&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter_group =</span> <span class="fu">if_else</span>(</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>      blue_light_filter_active <span class="sc">==</span> <span class="dv">1</span>,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;Filter on&quot;</span>,</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;Filter off&quot;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter_group =</span> <span class="fu">factor</span>(filter_group, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Filter off&quot;</span>, <span class="st">&quot;Filter on&quot;</span>)),</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">chronotype =</span> <span class="fu">factor</span>(</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      chronotype,</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Morning Lark&quot;</span>, <span class="st">&quot;Intermediate&quot;</span>, <span class="st">&quot;Night Owl&quot;</span>)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">primary_bedtime_app =</span> <span class="fu">factor</span>(</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>      primary_bedtime_app,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;TikTok / Reels&quot;</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Instagram / Reddit&quot;</span>,</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;YouTube&quot;</span>,</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Streaming (Netflix/Hulu)&quot;</span>,</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Messaging / Chat&quot;</span>,</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;News / Reading&quot;</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>blue_light_filter_active)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sleep_recoded <span class="ot">&lt;-</span> sleep_selected <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter_group =</span> <span class="fu">if_else</span>(</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      blue_light_filter_active <span class="sc">==</span> <span class="dv">1</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;Filter on&quot;</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;Filter off&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">filter_group =</span> <span class="fu">factor</span>(filter_group, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Filter off&quot;</span>, <span class="st">&quot;Filter on&quot;</span>)),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">chronotype =</span> <span class="fu">factor</span>(</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      chronotype,</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Morning Lark&quot;</span>, <span class="st">&quot;Intermediate&quot;</span>, <span class="st">&quot;Night Owl&quot;</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">primary_bedtime_app =</span> <span class="fu">factor</span>(</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>      primary_bedtime_app,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;TikTok / Reels&quot;</span>,</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Instagram / Reddit&quot;</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;YouTube&quot;</span>,</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Streaming (Netflix/Hulu)&quot;</span>,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;Messaging / Chat&quot;</span>,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;News / Reading&quot;</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>blue_light_filter_active)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>We check that no values were lost when making the factors: a spelling mismatch would turn a group into NA which is something we do not want</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(sleep_recoded<span class="sc">$</span>chronotype))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(sleep_recoded<span class="sc">$</span>chronotype))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(sleep_recoded<span class="sc">$</span>primary_bedtime_app))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(sleep_recoded<span class="sc">$</span>primary_bedtime_app))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(sleep_recoded, filter_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(sleep_recoded, filter_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 2
   filter_group     n
@@ -2373,23 +2484,23 @@ vertical-align: -.125em;
 <h3 class="anchored" data-anchor-id="removing-impossible-sleep-values">Removing impossible sleep values</h3>
 <p>A night’s sleep must be between 0 and 24 hours. We filter out anything outside that range in case the simulation produced errors.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sleep_clean <span class="ot">&lt;-</span> sleep_recoded <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total_sleep_hours <span class="sc">&gt;</span> <span class="dv">0</span>, total_sleep_hours <span class="sc">&lt;</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>sleep_clean <span class="ot">&lt;-</span> sleep_recoded <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total_sleep_hours <span class="sc">&gt;</span> <span class="dv">0</span>, total_sleep_hours <span class="sc">&lt;</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="summarise-sleep-by-group-with-our-function" class="level3">
 <h3 class="anchored" data-anchor-id="summarise-sleep-by-group-with-our-function">Summarise sleep by group with our function</h3>
 <p>We need the same summary (count, mean and standard deviation of sleep hours) for each of our three factors. Instead of copying the same code three times, we wrote a function, <code>summarise_sleep()</code>, where I saved in functions.R and loaded in the chunk. It takes the data and one grouping column and returns one row per group.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sleep_by_chronotype <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, chronotype)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>sleep_by_app <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, primary_bedtime_app)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>sleep_by_filter <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, filter_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>sleep_by_chronotype <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, chronotype)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>sleep_by_app <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, primary_bedtime_app)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>sleep_by_filter <span class="ot">&lt;-</span> <span class="fu">summarise_sleep</span>(sleep_clean, filter_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="the-cleaned-data" class="level3">
 <h3 class="anchored" data-anchor-id="the-cleaned-data">The cleaned data</h3>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(sleep_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(sleep_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 8,500
 Columns: 5
@@ -2400,83 +2511,6 @@ $ total_sleep_hours   &lt;dbl&gt; 3.20, 4.06, 3.20, 6.99, 4.58, 5.87, 4.43, 5.94
 $ filter_group        &lt;fct&gt; Filter on, Filter on, Filter off, Filter off, Filt…</code></pre>
 </div>
 </div>
-<p><a href="#tbl-variables" class="quarto-xref">Table 1</a> describes each variable in the cleaned data.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>variable_table <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">names</span>(sleep_clean),</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Type =</span> <span class="fu">c</span>(<span class="st">&quot;Character&quot;</span>, <span class="st">&quot;Factor&quot;</span>, <span class="st">&quot;Factor&quot;</span>, <span class="st">&quot;Numeric&quot;</span>, <span class="st">&quot;Factor&quot;</span>),</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Units =</span> <span class="fu">c</span>(<span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;None&quot;</span>, <span class="st">&quot;Hours&quot;</span>, <span class="st">&quot;None&quot;</span>),</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Meaning =</span> <span class="fu">c</span>(</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Unique ID for each simulated person&quot;</span>,</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Sleep timing type: Morning Lark, Intermediate or Night Owl&quot;</span>,</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Main app used in bed before sleep (6 categories)&quot;</span>,</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Total hours of sleep in the night&quot;</span>,</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Whether a blue-light filter was on (recoded from 0/1)&quot;</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(variable_table)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-variables" class="cell quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-tbl figure">
-<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 1: Variables used in the analysis (cleaned data)
-</figcaption>
-<div aria-describedby="tbl-variables-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output-display">
-<table class="cell caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 21%">
-<col style="width: 10%">
-<col style="width: 6%">
-<col style="width: 62%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">Variable</th>
-<th style="text-align: left;">Type</th>
-<th style="text-align: left;">Units</th>
-<th style="text-align: left;">Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">user_id</td>
-<td style="text-align: left;">Character</td>
-<td style="text-align: left;">None</td>
-<td style="text-align: left;">Unique ID for each simulated person</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">chronotype</td>
-<td style="text-align: left;">Factor</td>
-<td style="text-align: left;">None</td>
-<td style="text-align: left;">Sleep timing type: Morning Lark, Intermediate or Night Owl</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">primary_bedtime_app</td>
-<td style="text-align: left;">Factor</td>
-<td style="text-align: left;">None</td>
-<td style="text-align: left;">Main app used in bed before sleep (6 categories)</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">total_sleep_hours</td>
-<td style="text-align: left;">Numeric</td>
-<td style="text-align: left;">Hours</td>
-<td style="text-align: left;">Total hours of sleep in the night</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">filter_group</td>
-<td style="text-align: left;">Factor</td>
-<td style="text-align: left;">None</td>
-<td style="text-align: left;">Whether a blue-light filter was on (recoded from 0/1)</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</figure>
-</div>
-</div>
-<p>The outcome is <code>total_sleep_hours</code>; the other three non-ID variables are the groups we compare.</p>
 </section>
 </section>
 <section id="exploring" class="level2">

@@ -28,7 +28,58 @@ source("R/functions.R")
 
 
 ## Data
+Our data is *The Bedtime Addiction: Sleep Debt & Screen Time*, a data set posted on Kaggle by Samar Talwar (<https://www.kaggle.com/datasets/samartalwar/sleep-debt-and-screen-time-late-night-phone-habits>). It is not survey data from real people. The author generated it with a computer simulation "grounded in standard biophysical scaling": the simulation creates people with random ages, jobs, chronotypes and evening phone habits, then calculates their sleep from rules the author wrote (for example, a bright screen and more minutes on the phone lower sleep, and a blue-light filter reduces that effect). We downloaded the CSV file from Kaggle in December 2026 and saved it, unchanged, in `data/raw`.
 
+
+
+```{r}
+#| label: load-data
+
+sleep_raw <- read_csv("data/raw/bedtime_screentime_sleep_debt.csv")
+```
+
+Each row represents one simulated person. The data has
+`r nrow(sleep_raw)` rows and `r ncol(sleep_raw)` columns. Here is a first
+look at the raw data:
+
+```{r}
+#| label: glimpse-raw
+
+glimpse(sleep_raw)
+```
+
+@tbl-variables describes the variables we use. The other columns (such as
+caffeine, exercise and fatigue score) are not part of our questions.
+
+```{r}
+#| label: tbl-variables
+#| tbl-cap: "Variables used in our analysis"
+
+variable_table <- tibble(
+  Variable = c(
+    "user_id",
+    "chronotype",
+    "primary_bedtime_app",
+    "blue_light_filter_active",
+    "total_sleep_hours"
+  ),
+  Type = c("Character", "Categorical", "Categorical", "Binary (0/1)",
+           "Numeric"),
+  Units = c("None", "None", "None", "None", "Hours"),
+  Meaning = c(
+    "Unique ID for each simulated person",
+    "Sleep timing type: Morning Lark, Intermediate or Night Owl",
+    "Main app used in bed before sleep (6 categories)",
+    "1 if a blue-light filter was on, 0 if it was off",
+    "Total hours of sleep in the night"
+  )
+)
+
+kable(variable_table)
+```
+
+## Who or what is missing.
+Because the data is simulated, no real people are in it, so our results describe the simulation's rules rather than real sleep. The simulated people are all adults, aged `r min(sleep_raw$age)` to `r max(sleep_raw$age)`, so teenagers and children are not represented. Only `r sum(sleep_raw$gender == "Non-Binary")` people are listed as non-binary, and every person uses their phone in bed for at least `r min(sleep_raw$bedtime_phone_minutes)` minute, so people who do not use a phone before sleep are not included. The data also has no information on where people live or on health conditions that affect sleep.
 
 
 ## Wrangling
@@ -36,13 +87,6 @@ source("R/functions.R")
 Our three questions compare mean total sleep hours across groups of three
 factors. These factors are chronotype, the app used in bed, and whether a blue-light filter was
 on or off. We did some wrangling to make one clean dataset in order to compare all three groups.
-
-### Load the raw data
-
-```{r}
-#| label: load-data
-sleep_raw <- read_csv("data/raw/bedtime_screentime_sleep_debt.csv")
-```
 
 ### Checking for missing values
 Before cleaning, we count missing values in every column and decide what to do with them based on that information
@@ -58,7 +102,7 @@ missing_per_column
 
 
 ```{r}
-#| label: select variables
+#| label: select-variables
 sleep_selected <- sleep_raw |>
   select(
     user_id,
@@ -78,7 +122,7 @@ chronotype, and apps from short-form video to reading) so they appear in that
 order in every table and figure just so its easier to read and interpret. 
 
 ```{r}
-#| label: recode the group
+#| label: recode-group
 sleep_recoded <- sleep_selected |>
   mutate(
     filter_group = if_else(
@@ -151,30 +195,6 @@ sleep_by_filter <- summarise_sleep(sleep_clean, filter_group)
 glimpse(sleep_clean)
 ```
 
-@tbl-variables describes each variable in the cleaned data.
-
-```{r}
-#| label: tbl-variables
-#| tbl-cap: "Variables used in the analysis (cleaned data)"
-
-variable_table <- tibble(
-  Variable = names(sleep_clean),
-  Type = c("Character", "Factor", "Factor", "Numeric", "Factor"),
-  Units = c("None", "None", "None", "Hours", "None"),
-  Meaning = c(
-    "Unique ID for each simulated person",
-    "Sleep timing type: Morning Lark, Intermediate or Night Owl",
-    "Main app used in bed before sleep (6 categories)",
-    "Total hours of sleep in the night",
-    "Whether a blue-light filter was on (recoded from 0/1)"
-  )
-)
-
-kable(variable_table)
-```
-
-The outcome is `total_sleep_hours`; the other three non-ID variables are the
-groups we compare.
 
 ## Exploring
 
