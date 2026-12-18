@@ -24,7 +24,23 @@ source("R/functions.R")
 ```
 
 ## Introduction
-
+This analysis looks at the relationship between sleep and various categorical factors to determine 
+whether these factors have a significant impact on the total number of hours a person gets in a 
+night. There are three questions this analysis seeks to answer. Does chronotype have a significant 
+effect on the number of total sleep hours? Does the app that one uses in bed before sleeping have 
+a significant effect on the number of total sleep hours? Does whether or not one uses a blue light 
+filter while using a phone in bed have a significant effect on the number of total sleep hours?  
+These questions are important because sleep plays a vital role in maintaining good health and 
+well-being. Consistently getting enough sleep supports a higher quality of life. Understanding 
+what factors inhibit or facilitate getting enough sleep allows people to apply this information to 
+their own lives to increase the amount of sleep they are getting.  
+Before starting any analysis, we expected to find that chronotype does have a significant effect 
+on the number of total sleep hours, the app that one uses in bed before sleeping does not have a 
+significant effect on the number of total sleep hours, and whether or not one uses a blue light 
+filter does not have a significant effect on the number of total sleep hours. 
+We will conduct three hypothesis tests, one for each factor of interest. The analysis aims to 
+compare the mean total sleep hours of each group for each factor to determine whether the factor 
+has a significant effect on the number of total sleep hours.
 
 
 ## Data
