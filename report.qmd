@@ -1,4 +1,4 @@
---- 
+---
 title: "Sleep and Late-Night Phone Habits"
 author: "Kevin Nguyen, Laiya Marrow, Ojal Bhattarai, Rajath Babu Krishna"
 date: today
@@ -40,7 +40,7 @@ on or off. We did some wrangling to make one clean dataset in order to compare a
 ### Load the raw data
 
 ```{r}
-
+#| label: load-data
 sleep_raw <- read_csv("data/raw/bedtime_screentime_sleep_debt.csv")
 ```
 
@@ -58,7 +58,7 @@ missing_per_column
 
 
 ```{r}
-
+#| label: select variables
 sleep_selected <- sleep_raw |>
   select(
     user_id,
@@ -78,7 +78,7 @@ chronotype, and apps from short-form video to reading) so they appear in that
 order in every table and figure just so its easier to read and interpret. 
 
 ```{r}
-
+#| label: recode the group
 sleep_recoded <- sleep_selected |>
   mutate(
     filter_group = if_else(
@@ -110,7 +110,7 @@ We check that no values were lost when making the factors: a spelling
 mismatch would turn a group into NA which is something we do not want
 
 ```{r}
-
+#| label: check-recode
 sum(is.na(sleep_recoded$chronotype))
 sum(is.na(sleep_recoded$primary_bedtime_app))
 count(sleep_recoded, filter_group)
@@ -122,7 +122,7 @@ A night's sleep must be between 0 and 24 hours. We filter out anything
 outside that range in case the simulation produced errors.
 
 ```{r}
-
+#| label: filter-sleep-range
 sleep_clean <- sleep_recoded |>
   filter(total_sleep_hours > 0, total_sleep_hours < 24)
 ```
@@ -137,7 +137,7 @@ in the chunk. It takes the data and one grouping column and returns one
 row per group.
 
 ```{r}
-
+#| label: summarise-groups
 sleep_by_chronotype <- summarise_sleep(sleep_clean, chronotype)
 sleep_by_app <- summarise_sleep(sleep_clean, primary_bedtime_app)
 sleep_by_filter <- summarise_sleep(sleep_clean, filter_group)
@@ -147,7 +147,7 @@ sleep_by_filter <- summarise_sleep(sleep_clean, filter_group)
 
 
 ```{r}
-
+#| label: glimpse-clean
 glimpse(sleep_clean)
 ```
 
