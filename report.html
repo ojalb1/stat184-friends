@@ -2518,6 +2518,219 @@ $ filter_group        &lt;fct&gt; Filter on, Filter on, Filter off, Filter off, 
 </section>
 <section id="exploring" class="level2">
 <h2 class="anchored" data-anchor-id="exploring">Exploring</h2>
+<p>Before testing anything, we look at the outcome, total sleep hours, for everyone together and then by group.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>overall_summary <span class="ot">&lt;-</span> sleep_clean <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Mean =</span> <span class="fu">mean</span>(total_sleep_hours),</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Median =</span> <span class="fu">median</span>(total_sleep_hours),</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">SD =</span> <span class="fu">sd</span>(total_sleep_hours),</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">IQR =</span> <span class="fu">IQR</span>(total_sleep_hours),</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">Min =</span> <span class="fu">min</span>(total_sleep_hours),</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">Max =</span> <span class="fu">max</span>(total_sleep_hours)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(overall_summary, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-overall-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-overall-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 2: Summary statistics for total sleep hours (all people)
+</figcaption>
+<div aria-describedby="tbl-overall-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">IQR</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">8500</td>
+<td style="text-align: right;">6.27</td>
+<td style="text-align: right;">6.33</td>
+<td style="text-align: right;">1.45</td>
+<td style="text-align: right;">2.11</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">9.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sleep_clean, <span class="fu">aes</span>(<span class="at">x =</span> total_sleep_hours)) <span class="sc">+</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.25</span>, <span class="at">fill =</span> <span class="st">&quot;skyblue&quot;</span>, <span class="at">color =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Total sleep hours&quot;</span>,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Number of people&quot;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-sleep-hist" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Histogram of total sleep hours from about 3 to 10 hours. The bars form a roughly symmetric, bell-shaped curve centered near 6.3 hours. At the far left, the bar at 3.2 hours, the lowest value, spikes well above the bars next to it.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sleep-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img role="img" aria-label="Histogram of total sleep hours from about 3 to 10 hours. The bars form a roughly symmetric, bell-shaped curve centered near 6.3 hours. At the far left, the bar at 3.2 hours, the lowest value, spikes well above the bars next to it." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAPACAMAAADDuCPrAAABO1BMVEUAAAAAADoAAGYAOjoAOmYAOpAAZrY6AAA6OgA6Ojo6OmY6OpA6ZmY6ZpA6ZrY6kLY6kNtNTU1NTW5NTY5Nbm5Nbo5NbqtNjshmAABmADpmOgBmOjpmZjpmZmZmZpBmkGZmkLZmkNtmtttmtv9uTU1ubk1ubo5ujqtujshuq+SHzuuOTU2Obk2Obm6Oq6uOyOSOyP+QOgCQOjqQZjqQZmaQkGaQkLaQtraQttuQ2/+rbk2rjm6ryOSr5P+2ZgC2Zjq2kDq2kGa2kJC2tpC2tra2ttu229u22/+2///Ijk3Ijm7Iq27I5P/I///bkDrbkGbbtmbbtpDbtrbb27bb29vb2//b///kq27kyI7kyKvk5Mjk///r6+v/tmb/yI7/25D/27b/29v/5Kv/5Mj//7b//8j//9v//+T///8Xi//DAAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO2da4McxZlms0HQyCswBQtoMNga0C7jZS6WzY4xrAXY2CAvyDBcNLNGFyTR6v//C7au3XUJmcx8L/FGvud8kaqJyieIfOKoqqsqqzsFAIBRdLUnAADQKggUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJHEE+l3tCfTguxYm2cRKspRqsJJqjFhKBDoEuqoGS6kFK6kGAjWGrqrBUmrBSqqBQI2hq2qwlFqwkmogUGPoqhospRaspBoI1Bi6qgZLqQUrqQYCNYauqsFSasFKqoFAjaGrarCUWrCSaiBQY+iqGiylFqykGgjUGLqqBkupBSupBgI1hq6qwVJqwUqqgUCNoatqsJRasJJqIFBj6KoaLKUWrKQaCNQYuqoGS6kFK6kGAjWGrqrBUmrBSqqBQI2hq2qwlFqwkmogUGPoqhospRaspBoI1Bi6qgZLqQUrqQYCNYauqsFSasFKqoFAjaGrarCUWrCSaiBQY+iqGiylFqykGgjUGLqqBkupBSupBgI1hq6qwVJqwUqqgUCNoatqsJRasJJqIFBj6KoaLKUWrKQaCNQYuqoGS6kFK6kGAjWGrqrBUmrBSqqBQI2hq2qwlFqwkmogUGPoqhospRaspBoI1Bi6qgZLqQUrqQYCNYauqsFSasFKqoFAjaGrarCUWrCSaiBQY+iqGiylFqykGgjUGLqqBkupBSupBgI1hq6qwVJqwUqqgUCNoatqsJRasJJqIFBj6KoaLKUWrKQaCNQYuqoGS6kFK6kGAjWGrqrRxlK2QBsr2cYkEagtdFWNNpayBdpYyTYmiUBtoatqxFvK/9WT2vPcJ95KlmhjkgjUFrqqRrylRKCWtDFJBGoLXVUj3lIiUEvamCQCtYWuqhFvKRGoJW1MEoHaQlfViLeUCNSSNiaJQG2hq2rEW0oEakkbk0SgttBVNeItJQK1pI1JIlBb6Koa8ZYSgVrSxiQRqC10VY14S4lALWljkgjUFrqqRrylRKCWtDFJBGoLXVUj3lIiUEvamCQCtYWuqhFvKRGoJW1MEoHaQlfViLeUCNSSNiaJQG2hq2rEW0oEakkbk0SgttBVNeItJQK1pI1JIlBb6Koa8ZYSgVrSxiQRqC10VY14S4lALWljkgjUFrqqRrylRKCWtDFJBGoLXVUj3lIiUEvamCQCtYWuqhFvKRGoJW1MEoHaQlfViLeUCNSSNiaJQG2hq2rEW0oEakkbk0SgttBVNeItJQK1pI1JIlBb6Koa8ZYSgVrSxiQRqC10VY14S4lALWljkgjUFrqqRrylRKCWtDFJBGoLXVUj3lIiUEvamCQCtYWuqhFvKRGoJW1MEoHaQlfViLeUCNSSNiaJQG2hq2rEW0oEakkbk0SgttBVNeItJQK1pI1JIlBb6Koa8ZYSgVrSxiQRqC10VY3yUtaUGAK1pI1JIlBb6KoaCFQLSqkGAjWGrqqBQLWglGogUGPoqhoIVAtKqQYCNYauqoFAtaCUaiBQY+iqGghUC0qpBgI1hq6qgUC1oJRqIFBj6KoaCFQLSqkGAjWGrqqBQLWglGogUGPoqhoIVAtKqQYCNYauqoFAtaCUaiBQY+iqGghUC0qpBgI1hq6qgUC1oJRqIFBj6KoaCFQLSqkGAjWGrqqBQLWglGogUGPoqhoIVAtKqQYCNYauqoFAtaCUaiBQY+iqGghUC0qpBgI1hq4ag0CHQynVQKDG0FVjEOhwKKUaCNQYujqO3mpCoMOhlGogUGPo6jgQqCGUUg0EagxdHQcCNYRSqoFAjaGr40CghlBKNRCoMXR1HAjUEEqpBgI1hq6OA4EaQinVQKDG0NVxIFBDKKUaCNQYujoOBGoIpVQDgRpDV8eBQA2hlGogUGPo6jgQqCGUUg0EagxdHQcCNYRSqoFAjaGr40CghlBKNRCoMXR1HAjUEEqpBgI1hq6OA4EaQinVQKDG0NVxIFBDKKUaCNQYujoOBGoIpVQDgRpDV8eBQA2hlGogUGPo6jgQqCGUUg0EagxdHQcCNYRSqoFAjaGr40CghlBKNRCoMXR1HAjUEEqpBgI1hq6OA4EaQinVQKDG0NVxIFBDKKUaCNQYujoOBGoIpVQDgRpDV8eBQA2hlGogUGPo6jgQqCGUUg0EagxdHQcCNYRSqoFAjaGr40CghlBKNRCoMXR1HAjUEEqpBgI1hq6Ow0Cg+rbrnx0LSqkGAjWGro5DW4sIdAtKqQYCNYaujkNbiwh0C0qpBgI1hq6OQ1uLCHQLSqkGAjWGro5DW4sIdAtKqQYCNYaujkNbiwh0C0qpBgI1hq6OQ1uLCHQLSqkGAjWGro5DW4sIdAtKqQYCNYaujkNbiwh0C0qpBgI1hq6OQ1uLCHQLSqkGAjWGro5DW4uVBaqfLYFSqoFAjaGr49BWEwLdglKqgUCNoavj0FYTAt2CUqoRV6DfQV7qClR7kgbZ0BB1BNqDFv6J4h/7cWiriUegW1BKNeI+Au1BCytMV8ehrSYEugWlVAOBGkNXx6GtJgS6BaVUA4EaQ1fHoa0mBLoFpVQDgRpDV8ehraYhEquZ7QKlVAOBGkNXx1FTYjWzXaCUaiBQY+jqOGpKrGa2C5RSDQRqDF0dR02J1cx2gVKqgUCNoavjqCmxmtkuUEo1EKgxdHUcNSVWM9sFSqkGAjWGro6jpsRqZrtAKdVAoMbQ1XHUlFjNbBcopRoI1Bi6Oo6aEquZ7QKlVAOBGkNXx1FTYjWzXaCUaiBQY+jqOGpKrGa2C5RSDQRqDF0dR02J1cx2gVKqgUCNoavjqCmxmtkuUEo1EKgxdHUcNSVWM9sFSqkGAjWGro6jpsRqZrtAKdVAoMbQ1XHUlFjNbBcopRoI1Bi6Oo6aEmsiWwKlVAOBGkNXx6FtHAS6BaVUA4EaQ1fHoW0cBLoFpVQDgRqToqv9RaJ9SAQ6hhSl9AGBGpOiq/1Fon1IBDqGFKX0AYEak6Kr/UWifUgEOoYUpfQBgRqToqv9RaJ9SAQ6hhSl9AGBGpOiq/1Fon1IBDqGFKX0AYEak6Kr/UWifUgEOoYUpfQBgRqToqv9RaJ9SAQ6hhSl9AGBGpOiq/1Fon1IBDqGFKX0AYEak6Kr/UWifUgEOoYUpfQBgRqToqv9RaJ9SAQ6hhSl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJFmzRac7Qyl9QKDGpOhqTZFkzRad7gyl9AGBGpOiqzVFkjVbdLozlNIHBGpMiq7WFEnWbNHpzlBKHxCoMSm6WlMkWbNFpztDKX1AoMak6GpNkWTNFp3uDKX0AYEak6KrNUWSNVt0ujOU0gcEakyKrtYUSdZs0enOUEofEKgxKbpaUyRZs0WnO0MpfUCgxqToak2RZM0Wne4MpfQBgRqToqs1RZI1W3S6M5TSBwRqTIqu1hRJ1mzR6c5QSh8QqDEpulpTJGT/2MjC6c5QSh8QqDEputp/M1cbmDi7cLozlNIHBGpMiq7238zVBibOLpzuDKX0AYEak6Kr/TdztYGJswunO0MpfUCgxqToav/NXG1g4uzC6c5QSh8QqDEputp/M1cbmDi7cLozlNIHBGpMiq7238zVBibOLpzuDKX0AYEak6Kr/TdztYGJswunO0MpfUCgxqToav/NXG1g4uzC6c5QSh8QqDEputp/M1cbmDi7cLozlNIHBGpMiq7238zVBibOLpzuDKX0AYEak6Kr/TdztYGJswunO0MpfUCgxqToav/NXG1g4uzC6c5QSh8QqDEputp/M1cbmDi7cLozlNIHT4Hev/ry35Z/efT+1dnsrc9OD28Mo4UVTtHV/pu52sDE2YXTnaGUPjgK9NF7s5VAf3h7tuDFzw9uDKSFFU7R1f6budrAxNmF052hlD44CvTWbC3QG7OXPzt9sNbpzo2BtLDCKbrafzNXG5g4u3C6M5TSBz+B3r+6Fuj9q8uHmz+8/cLv924MpYUVTtHV/pu52sDE2YXTnaGUPrgJdP4E/l9XvwO9NXtl+ZNbs1/u3RhKCyucoqv9N3O1gYmzC6c7Qyl9cBPojdkr6xeRbsx+tfzJnYU7d24MpYUVTtHV/pu52sDE2YXTnaGUPngJ9M786ftKoI/eWz9bX9zcubE/M6hL/7PbfzNXG5g4u3aP0qMg0OXvOBFoUww4vf03c7WBibNrFyk9CgK9sfgV54FAX/x858bgo7bwGL/lZ0sGm7nawMTZhdPdcCmD4fMU/tby9fdhj0B70MIKt9xVg81cbWDi7MLpbriUwXAR6P2rS00i0LAg0AlnF053w6UMhotAb83OmD9R51X4eCDQCWcXTnfDpQxGBYFu3vK5fh/o1o2htLDCLXfVYDNXG5g4u3C6Gy5lMCpcTIRPIsUDgU44u3C6Gy5lMCoI9NF7s5fOPv6+c2MoLaxwy1012MzVBibOLpzuhksZjBqXs3uwfQGmB1yNKQAIdMLZhdPdcCmDUeV6oA/enyvzrfVDzp0bw2hhhVvuqsFmrjYwcXbhdDdcymBwRXpjWu6qwWauNjBxduF0N1zKYCBQY1ruqsFmrjYwcXbhdDdcymAgUGNa7qrBZq42MHF24XQ3XMpgIFBj2uhqGYPNXG1g4uxD2ihlG5NEoLa00dUyBpu52sDE2Ye0Uco2JolAbQnY1ZqbmWz/7EMClrJAG5NEoLYE7GrNzUy2f/YhAUtZoI1JIlBbAna15mYm2z/7kIClLNDGJBGoLQG7WnMzk+2ffUjAUhZoY5II1JaAXa25mcn2zz4kYCkLtDFJBGpLwK7W3Mxk+2cfErCUBdqYJAK1JWBXa25msv2zDwlYygJtTBKB2hKwqzU3M9n+2YcELGWBNiaJQG0J2NWam5ls/+xDApayQBuTRKC2BOxqzc1Mtn/2IQFLWaCNSSJQWwJ2teZmJts/+5CApSzQxiQRqC0Bu1pzM5Ptn31IwFIWaGOSCNSWgF2tuZnJ9s8+JGApC7QxSQRqS8Cu1tzMZPtnHxKwlAXamCQCtSVgV2tuZrL9sw8JWMoCbUwSgdoSsKs1NzPZ/tmHBCxlgTYmiUBtCdjVmpuZbP/sQwKWskAbk0SgtgTsas3NTLZ/9iEBS1mgjUkiUFsCdrXmZibbP/uQgKUs0MYkEagtAbtaczOT7Z99SMBSFmhjkgjUloBdrbmZyfbPPiRgKQu0MUkEakvArtbczGT7Zx8SsJQF2pgkArUlYFdrbmay/bMPCVjKAm1MEoHaErCrNTcz2f7ZhwQsZYE2JolAbQnY1ZqbmWz/7EMClrJAG5NEoLYE7GrNzUy2f/YhAUtZoI1JIlBbAna15mYm2z/7kIClLNDGJBGoLQG7WnMzk+2ffUjAUhZoY5II1JaAXa25mcn2zz4kYCkLtDFJBGpLwK7W3Mxk+2cfErCUBdqYpLJAT74ZPZXhtLDCAbtaczOT7Z99SMBSFmhjkpoC/fJnXffEpw//4cq3kin1p4UVDtjVmpuZbP/sQwKWskAbk9QT6MkHXbcU6OXuwqeiSfWlhRUO2NWam5ls/+xDApayQBuT1BPo9a678IvjJz49+XXXPeXyGLSFFQ7Y1ZqbmWz/7EMClrJAG5NUE+jtrnvj9OHlJz49Pf3iuHtTNq1+tLDCAbtaczOT7Z99SMBSFmhjkmoCvd49f7oW6OnN7mnRrHrSwgoH7GrNzUy2f/YhAUtZoI1Jagn05NrR784Eevd4+Yc1LaxwwK7W3Mxk+2cfErCUBdqYpJZAV+pcC3T9hzUtrHDArtbczGT7Zx8SsJQF2pgkArUlYFdrbmay/bMPCVjKAm1MUu8p/OKFo7U5b/u8DN/CCgfsas3NTLZ/9iEBS1mgjUmqvYi0fOFoJdC5THkRaU3ArtbczGT7Zx8SsJQF2pikmkDvHnfPfbsU6L1Xu8ULSva0sMIBu1pzM5Ptn31IwFIWaGOSem+kv9l13cXjo0vPzP98XjarnrSwwgG7WnMzk+2ffUjAUhZoY5KKn4X/63G3xsefTaxwwK7W3Mxk+2cfErCUBdqYpObFRL7/6OLcnk8++4lkRgNoYYUDdrXmZibbP/uQgKUs0MYkuR6oLQG7WnMzk+2ffUjAUhZoY5II1JaAXa25mcn2zz4kYCkLtDFJuUBP3nn9kJ/zPtAVAbtaczOT7Z99SMBSFmhjknKBPrzcHcInkdYE7GrNzUy2f/YhAUtZoI1JIlBbAna15mYm2z/7kIClLNDGJPkdqC0Bu1pzM5Ptn31IwFIWaGOSCNSWgF2tuZnJ9s8+JGApC7QxSW2Bfj12JiNoYYUDdrXmZibbP/uQgKUs0MYktb+Vs+uOeCP9FgG7WnMzk+2ffUjAUhZoY5KK38p57ewlpOd8vte4hRUO2NWam5ls/+xWibdzCugJdOHPo0u//fgPrx13Pleza2KFEajpIcn+8ZGtEm/nFNC8Hmj309UDz5MPO76VcwMCNT0k2YqHDEa8nVNA84r059dgus4FlTcgUNNDkq14yGDE2zkFFL8Taesiynwr5xkI1PSQZCseMhjxdk4B5S+VK92wo4UVRqCmhyRb8ZDBiLdzCih/L/yau8d8qdwaBGp6SLIVDxmMeDungPKXyhX+bkgLK4xATQ9JtuIhgxFv5xRQfRvT5u2fN32uJdLECiNQ00OSrXjIYMTbOQX0nsK/s3j/56UrH/9x8edPXK4K2sIKI1DTQ5KteMhgxNs5BRRfRPK/qF0LK4xATQ9JtuIhgxFv5xRAoMYgUNNDkq14yGDE2zkFuJydMQjU9JBkKx4yGPF2TgEEagwCNT0k2YqHDEa8nVMAgRqDQE0PSbbiIYMRb+cUUBXo9x9d7Lqji1e+kcxoAC2sMAI1PSTZiocMRrydU0BToDfPXjx6/nFDdGlhhRGo6SHJVjxkMOLtnAKKAl3488lLr7/2jJtBW1hhBGp6SLIVDxmMeDungJ5A7x53T62+y+PetW7rc/GGtLDCCNT0kGQrHjIY8XZOAT2BXu/OLiByco3Pwm9AoKaHJFvxkMGIt3MKcDUmYxCo6SHJVjxkMOLtnAJcD9QYBGp6SLIVDxmMeDunAAI1BoGaHpJsxUMGI97OKaD5nUjnXyR3u+Mp/BoEanpIshUPGYx4O6cALyIZg0BND0m24iGDEW/nFFB9G9OFPy//9tWrvI3pDARqekiyFQ8ZjHg7p4DyG+m7ixcv+n0UqYUVRqCmhyRb8ZDBiLdzCmh+lPOL4/UnOY/eEM2pNy2sMAI1PSTZiocMRrydU0D1YiInX742fwR66V2PF5AWtLDCCNT0kGQrHjIY8XZOAS5nZwwCNT0k2YqHDEa8nVNAW6AnXpeyW9DCCiNQ00OSrXjIYMTbOQVUBfrlzxZfg/TwH644PYdvYYURqOkhyVY8ZDDi7ZwCigI9+WD1PXIPL3cXPhVNqi8trDACNT0k2YqHDEa8nVNAUaDXu+7CL46f+PTk153PB5GaWGEEanpIshUPGYx4O6eAnkBvd90b6w/Bf3G89bFOQ1pYYQRqekiyFQ8ZjHg7p4DmRzmfP7uKyE0+yrkBgZoekmzFQwYj3s4poHw90LVA7x5zNaY1CNT0kGQrHjIY8XZOAeXL2a0FyuXszkCgpockW/GQwYi3cwogUGMQqOkhyVY8ZDDi7ZwCytcDXZuT64GegUBND0m24iGDEW/nFNB7EWn5wtFKoFwP9BwEanpIshUPGYx4O6eA6vVAn/t2KdB7XA/0HARqekiyFQ8ZjHg7p4Dy9UAvHh9deobrgW6BQE0PSbbiIYMRb+cU0Pws/F831wN18mcTK4xATQ9JtuIhgxFv5xRQvZjI9x8tLkf/5LOfSGY0gBZWGIGaHpJsxUMGI97OKcD1QI1BoKaHJFvxkMGIt3MKqAv067EzGUELK4xATQ9JtuIhgxFv5xRQvx5o1x3xFH4LBGp6SLIVDxmMeDungOb1QK9tXkPqnvO5onILK4xATQ9JtuIhgxFv5xTQE+jCn0eXfvvxH1477nzeR9/ECiNQ00OSrXjIYMTbOQU0P4nU/XT1wPPkw47rgW5AoKaHJFvxkMGIt3MKaH4W/vzdn9f5KOcGBGp6SLIVDxmMeDungOLVmLY+vsn1QM9AoKaHJFvxkMGIt3MKKF/OrnTDjhZWGIGaHpJsxUMGI97OKaB8Rfo1d4+5nN0aBGp6SLIVDxmMeDungPLl7Ap/N6SFFUagpockW/GQwYi3cwqovo1p8/bPm53LM/gmVhiBmh6SbMVDBiPezimg9xT+ncX7Py9d+fiPiz9/8vqSn9s+kW9hhRGo6SHJVjxkMOLtnAKKLyJ1hxg/EG1hhRGo6SHJVjxkMOLtnAII1BgEanpIshUPGYx4O6cAl7MzBoGaHpJsxUMGI97OKYBAjUGgpockW/GQwYi3cwogUGMQqOkhyVY8ZDDi7ZwCCNQYBGp6SLIVDxmMeDunAAI1BoGaHpJsxUMGI97OKYBAjUGgpockW/GQwYi3cwogUGMQqOkhyVY8ZDDi7ZwCCNQYN4EabCjtgWTHzg5GC9s7sEC/gwFMbjOT7Z9du8RT5UcEur6Q3fff+Ih1ixb+ieIRKNmtZAejhe2t8Qh0dfVkp2so79DCCiNQslvJDkYL21tHoItHoAi0DAIlu5XsYLSwvTUEenKte+pPX391+Yk/f32Oy/P5FlYYgZLdSnYwWtjeKi8i3fS/DtOKFlYYgZLdSnYwWtjeKgI9+QCBPhYESnYr2cFoYXsrvY3p5OuP/3h89NuPz/kTXyq3AoGS3Up2MFrY3kZfa+xECyuMQMluJTsYLWxvze9EMv4CpAItrDACJbuV7GC0sL0DfxKpB8W59y+WzxwRKNmNZAcjn0C//+hi1x1dvOL1mSQEuoXBhtIeSHbs7GCkE+j525meF82pNwh0C4MNpT2Q7NjZwcgm0IU/n7z0+mvPuBkUgW5hsKG0B5IdOzsYyQR697h76pPl3+5d65aXFzEHgW5hsKG0B5IdOzsYyQR6vXtq8zL8ybXu6fFT6k8GgWpvk1Y2M9n+2cHIJdD1Re1W3D1+qtob6fsXywUESnYr2cHIJdCdN9I7vasegQ7fJq1sZrL9s4OBQK1BoMO3SSubmWz/7GDkEujJte7Nsxu3O57Cb+aIQMluJDsYuQTKi0iPmSMCJbuR7GAkE+jd4+7Cn5d/++pV3sZ0PkcESnYj2cFIJtDVB5EuXrzo91EkBDp8m7Symcn2zw5GNoGefnG8/iTn0RuiOfUGgQ7fJq1sZrL9s4ORTqCnJ1++Nn8Eeuldr+vaIdDh26SVzUy2f3Yw8gnUGwQ6fJu0spnJ9s8OBgK1BoEO3yatbGay/bODgUCtQaDDt0krm5ls/+xgIFBrEOjwbdLKZibbPzsYCNQaBDp8m7Symcn2zw4GArUGgQ7fJq1sZrL9s4OBQK1BoMO3SSubmWz/7GAgUGsQ6PBt0tqf9bIAAB/VSURBVMpmJts/OxgI1BoEOnybtLKZyfbPDkYygV5/9hPhXAaDQIdvk1Y2M9n+2cHIJdCHl7euB+oEAh2+TVrZzGT7Zwcjm0BdLkK/AwIdvk1a2cxk+2cHI5dAd75UzgkEOnybtLKZyfbPDkYugZ7e3HwtvB8IdPg2aWUzk+2fHYxkAv3+w6578tLra37OdyKt54hAyW4kOxi5BPrwcrcN38q5mSMCJbuR7GAgUGsQ6PBt0spmJts/Oxi5BFoDBDp8m7Symcn2zw4GArUGgQ7fJq1sZrL9s4ORUqAn34yeynAQ6PBt0spmJts/Oxj5BPrlzxa//Hz4D1ecvlUOgQ7fJq1sZrL9s4ORTaAnH6xePXp4ubvwqWhSfUGgw7dJK5uZbP/sYGQT6PWuu/CL4yc+Pfl11z3l8hgUgQ7fJq1sZrL9s4ORTKC3u+6N9Sfivzj2ubAIAh2+TVrZzGT7ZwcjmUCvd8+fXVLkZve0aFY9QaDDt0krm5ls/+xg5BLo6mIia4HePeaN9Js5IlCyp5btQy6BrtS5FqjTte0Q6PD2T24zk+2f7QMCtQaBDm//5DYz2f7ZPuQS6Mm1xQtHa3Pe9nkZHoEOb//kNjPZ/tk+5BLo6oWjlUDnMuVFpM0cESjZU8v2IZlA7x53z327FOi9Vzufq9Mj0OHtn9xmJts/24dkAp0/BO26i8dHl56Z//m8bFY9QaDD2z+5zUy2f7YP2QR6+tfjzdVAffyJQEe0f3KbmWz/bB/SCfT0+48uzu35pNsXxCPQ4e2f3GYm2z/bh3wC9QaBDm//5DYz2f7ZPqQU6MnXo6cyHAQ6vP2T28xk+2f7kE+gi+uBzuEp/PYcESjZU8v2IZtAT66dfaXccz5XVEagw9s/uc1Mtn+2D8kEuvDn0aV///gPr80N6vI+egQ6ov2T28xk+2f7kEygt8/evXTyYcf1QM/miEDJnlq2D7kEOn8Aev7uz+t8lPNsjgiU7Kll+5BLoA8vb318k+uBns8RgZI9tWwfsgl0y5lczu58jgiU7Kll+5BLoKsr0q+5e8zl7DZzRKBkTy3bh1wC3fkepJs+n4ZHoMPbP7nNTLZ/tg/JBPrwcvfT9cPOm53LM3gEOqL9k9vMZPtn+5BFoCfvvL7ktdX7QP/4+nHXXfo5T+HXc0SgZE8t24csAp0/9DyEF5E2c0SgZE8t2wcEag0CHd7+yW1msv2zfcgi0Hog0OHtn9xmJts/2wcEag0CHd7+yW1msv2zfUCg1iDQ4e2f3GYm2z/bh3wC/Y+Pz/gTr8Kv54hAyZ5atg/ZBHr+nXK8iLQ1RwRK9tSyfUgm0Nu8Cl+cIwIle2rZPuQS6Mm17ujdr8/4RjqxPiDQ4e2f3GYm2z/bh1wCfXjZ5yLK2yDQ4e2f3GYm2z/bh2wC9fn8+zYIdHj7J7eZyfbP9iGXQE+uIdDiHBEo2VPL9iGXQE9v8hS+OEcESvbUsn1IJtCd7/TwAYEOb//kNjPZ/tk+JBPo6b3L3YXXN3A5u80cESjZU8v2IZtAP+B9oKU5IlCyp5btQzKB3uSN9MU5IlCyp5btQy6BLt9I7/G8fQsEOrz9k9vMZPtn+5BLoBVeQ0KgI9o/uc1Mtn+2D9kEyvtAi3NEoGRPLduHXALljfSPmSMCJXtq2T7kEqjXd8Fvg0CHt39ym5ls/2wfkgn05NrRG8LJDAWBDm//5DYz2f7ZPuQS6Mk7y++F5430+3NEoGRPLduHXALd+3Jj3ge6mSMCJXtq2T4gUGsQ6PD2T24zk+2f7UMugdYAgQ5v/+Q2M9n+2T4gUGsQ6PD2T24zk+2f7QMCtQaBDm//5DYz2f7ZPiQT6Pdfb8OXym3miEDJnlq2D7kEyotIj5kjAiV7atk+IFBrEOjw9k9uM5Ptn+1DLoGe/MfHa/73q93Rb//EG+nXc0SgZE8t24dcAt3m7vFTLlcGRaDD2z+5zUy2f7YPeQXqdWERBDq8/ZPbzGT7Z/uQWKBOD0ER6PD2T24zk+2f7UNigTpdXRmBDm//5DYz2f7ZPiQW6N1jBLqZIwIle2rZPuQV6Mn1jqfwmzkiULKnlu1DLoGevLO5FOjrrx13vIh0NkcESvbUsn3IJdDdN9LzNqazOSJQsqeW7UNegT55xecL4hHo8PZPbjOT7Z/tQy6B1gCBDm//5DYz2f7ZPiBQaxDo8PZPbjOT7Z/tAwK1BoEOb//kNjPZ/tk+IFBrEOjw9k9uM5Ptn+1DFoFuvYHpHL7WeDNHBEr21LJ9yCLQvSuBcj3Q3TkiULKnlu0DArUGgQ5v/+Q2M9n+2T5kEeg+Xx53fBLpfI4IlOypZfuQU6Anv5nr88InY+czCAQ6vP2T28xk+2f7kFKgX8wffh45fRAJgY5o/+Q2M9n+2T4kFKjnw89TBDqm/ZPbzGT7Z/uQT6DLh5//KJnOMBDo8PZPbjOT7Z/tQzaB3vN9+HmKQMe0f3KbmWz/bB+SCdT74ecpAh3T/sltZrL9s31IJdB71xZXAfV8+HmKQMe0f3KbmWz/bB8yCXT58PMN+XSGgUCHt39ym5ls/2wf8gi0ysPPUwQ6pv2T28xk+2f7kEagf+3x8PO//mU2e+Gtz1Y3Hr1/dTYr3hgGAh3e/sltZrL9s33IItA+n4X/y2zJC79f3Pjh7eWNFz8/uDF08qUf9i+WCwiU7Mll+4BAz7gze+HfTk8fvLfy5I3Zy58tbrz8t/0bQydf+mH/YrmAQMmeXLYPWQT649cDffTe7FeLP+ePNud/3r+61OgPby8ej+7cGDz50g/7F8sFBEr25LJ9yCLQH+eHt9fP0G/Mfnl6emv2yvLGrYMbQ0Ggw9s/uc1Mtn+2Dwj0gKVAb6wejs6f17+yd2MoCHR4+ye3mcn2z/YBge6zfKL+6L31s/X7V1/+286N/ZmNYUixxiW40siGIjtXdu1t0RhqAl0+X0egA2hkQ5GdK7v2tmgMLYHeWb6NacuZL36+c2PwAXkKP7z9k9vMZPtn+8BT+F3uXH1h8fvOvo9Ae4BAh7d/cpuZbP9sHxDoDrfWb6NHoIPQbv/kNjPZ/tk+INBt/jLbvNOTV+GHoN3+yW1msv2zfUCg5zy6MXtp8zvOzVs+1+8D/eXODweBQIe3f3KbmWz/bB8Q6Dk3tj6qySeRhqDd/sltZrLDZku3jvD+LvgI9Nb2R90fvTd76ezj7zs3hoJAh5c662Ymu8ZA2dYR3t8Fp49yzjYsftP5YPsCTA+4GtPfRbvUWTcz2TUGyraO8P4uuAj0zmxHoKcP3p//7a31Q86dG8NAoMNLnXUzk11joGzrCO/vgu9n4ZVpWKD6Xe3//0022U4DZVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEKj1HBEo2UmzpVtHeH8XEGgd9Lva//+bbLKdBopAoNYg0OEDs25msmsMFIFArQkn0P7Z1QaSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGgQ6fCDZZPsNFIFArUGgwweSTbbfQBEI1BoEOnwg2WT7DRSBQK1BoMMHkk2230ARCNQaBDp8INlk+w0UgUCtQaDDB5JNtt9AEQjUGi+Bahcr64YiO1e2cDMiUGsQKNlkx81GoEUQqEJfqg0km+xwAxFoHRAo2WTHzUagRRCoQl+qDSSb7HADEWgdECjZZMfNRqBFEKhCX6oNJJvscAMRaB0QKNlkx81GoEUQqEJfqg0km+xwAxFoHRAo2WTHzUagRRCoQl+qDSSb7HADEWgdECjZZMfNRqBFEKhCX6oNJJvscAMRaB0QKNlkx81GoEUQqEJfqg0km+xwAxFoHRAo2WTHzUagRRCoQl+qDSSb7HADEWgdECjZZMfNRqBFEKhCX6oNJJvscAMRaB0QKNlkx81GoEUQqEJfqg0km+xwAxFoHRAo2WTHzUagRRCoQl+qDSSb7HADEWgdECjZZMfNRqBFEKhCX6oNJJvscAMRaB0QKNlkx81GoEUQqEJfqg0km+xwAxFoHRAo2WTHzUagRRCoQl+qDSSb7HADEWgdECjZZMfNRqBFEKhCX6oNJJvscAMRaB0QKNlkx81GoEUmI9BqA8kmO0M2Ai2CQKUDySY7QzYCLYJApQPJJjtDNgItgkClA8kmO0M2Ai2CQKUDySY7QzYCLYJApQPJJjtDNgItgkClA8kmO0M2Ai2CQKUDySY7QzYCLYJApQPJJjtDNgItgkClA8kmO0M2Ai2CQKUDySY7QzYCLYJApQPJJjtDNgItgkClA8kmO0M2Ai2CQKUDySY7QzYCLYJApQPJJjtDNgItgkClA8kmO0O2UKBNgEArDCSb7AzZCLQIApUOJJvsDNkmkwwGAq0wkGyyM2Qj0CIIVDqQbLIzZCPQIghUOpBssjNkI9AiCFQ6kGyyM2Qj0CIIVDqQbLIzZCPQIghUOpBssjNkI9AiCFQ6kGyyM2Qj0CIIVDqQbLIzZCPQIghUOpBssjNkI9AiCFQ6kGyyM2Qj0CIIVDqQbLIzZCPQIghUOpBssjNkI9AiTgL9bhRNFItssjNkm0xynBeqUkegPeARKNlkx83mEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZshFoEQQqHUg22RmyEWgRBCodSDbZGbIRaBEEKh1INtkZsutO0slBCNR/INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8hGoEUQqHQg2WRnyEagRRCodCDZZGfIRqBFEKh0INlkZ8huYpJC1SLQCgPJJjtDdhOTRKB79F+3agPJJjtDdhOTRKB79F+3agPJJjtDdhOTFP5aFYFWGEg22Rmym5gkAt3DYN20B5JNdobsJiaJQPcwWDftgWSTnSG7iUki0D0M1k17INlkZ8huYpIIdA+DddMeSDbZGbKbmCQC3cNg3bQHkk12huwmJolA9zBYN+2BZJOdIbuJSSLQPQzWTXsg2WRnyG5ikgh0D4N10x5INtkZspuYJALdw2DdtAeSTXaG7CYmiUD3MFg37YFkk50hu4lJItA9DNZNeyDZZGfIbmKSCHQPg3XTHkg22Rmym5gkAt3DYN20B5JNdobsJiaJQPcwWDftgWSTnSG7iUki0D0M1k17INlkZ8huYpIIdA+DddMeSDbZGbKbmCQC3cNg3bQHkk12huwmJolA9zBYN+2BZJOdIbuJSSLQPQzWTXsg2WRnyG5ikgh0D4N10x5INtkZspuYJALdw2DdtAeSTXaG7CYmiUD3MFg37YFkk50hu4lJItA9DNZNeyDZZGfIbmKSCHQPg3XTHkg22Rmym5gkAt3DYN20B5JNdobsJibZvEAfvX91NnvrszF3RaBkkx03u4lJti7QH96eLXjx8xH3RaBkkx03u4lJti7QG7OXPzt98N7s5b8Nvy8CJZvsuNlNTLJxgd6/unzs+cPbL/x++J0RKNlkx81uYpKNC/TW7JX1n78cfmcESjbZcbObmGTjAr0x+9XyzztrkQ4CgZJNdtzsJibZtkAfvbd+6n7/6v4vQb8bheLcAAC2GOekfSkhUABISGiBjngjUwu6bMPpbUyyjVnWnkAPWEk14j6F70ELK0xX1WAptWAl1UCgxtBVNVhKLVhJNab3Knww6KoaLKUWrKQatQW6ef+n3vtAg0FX1WAptWAl1agtUP1PIgWDrqrBUmrBSqpRW6CP3pu9pPtZ+GDQVTVYSi1YSTVqC/T0gfbVmIJBV9VgKbVgJdWoLtDTB+/P/fnWiMefbawwXVWDpdSClVSjvkAFtLDCdFUNllILVlINBGoMXVWDpdSClVQDgRpDV9VgKbVgJdVAoMbQVTVYSi1YSTUQqDF0VQ2WUgtWUg0EagxdVYOl1IKVVAOBGkNX1WAptWAl1UCgxtBVNVhKLVhJNRCoMXRVDZZSC1ZSDQRqDF1Vg6XUgpVUA4EaQ1fVYCm1YCXVQKDG0FU1WEotWEk1EKgxdFUNllILVlINBGoMXVWDpdSClVQDgRpDV9VgKbVgJdVAoMbQVTVYSi1YSTUQqDF0VQ2WUgtWUg0EagxdVYOl1IKVVAOBGkNX1WAptWAl1UCgxtBVNVhKLVhJNRCoMXRVDZZSC1ZSDQRqDF1Vg6XUgpVUA4EaQ1fVYCm1YCXVQKDG0FU1WEotWEk1EKgxdFUNllILVlINBGoMXVWDpdSClVQDgRpDV9VgKbVgJdVAoMbQVTVYSi1YSTUQqDF0VQ2WUgtWUo2mBQoA0BgIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIdBD3r778t9pzmACP/nJ1Nvvv/1Z7GhPgwb/MZrO3Pqs9jeb54e1X1n979P7VISuKQIfw6L0ZApXz4O3Zkn+qPZHmuX91uZAv/L72RFrnxmwt0B9W3Xzx8553RKBDuDVDoHLm/wy99Nnpo//Lvpey+Af9s9MH/LMu5NGN2UagNwauKAIdwOLfe6oq5s763/dbm9LCSO5fXa7kD2/zT5GE//rn2Uagg1cUgfZn/u/9v/I7UDHzZfxV7TlMhDurbc+Kipg/r/yn/1wL9NbZn7/sd2cE2p8bs1d4EUnOD2/3/gUT/H14BKrBrZf+z+afovkeX/1TdKfvsyME2ps786fvCFTOYg3/83/MZvPagoyz34HyuxAhZ4/l1/8U9d7oCLQvy3/mEaic+Rq+v3oVvuezJHgsj/6yejsDpRSCQM25sdjvCFTOndWOn+99nnhKuf/PS4G+xBtBhRwKtOfvmRBoT24tX39HoHLubB563uCZp5D7V/mnSAcegRpz/+pyZRGonPVSsphybvBPkRII1JhbszN4DVnG2bOj3k+ToMzw7Q6PgVfhjUGgapxt+zt8KkEGAlXjzt77P3kfqA00VYEbZ//a8zK8DJ7Ca3GHTyK5gEAVuH91cbUbXvqQc4f3MyixEejqOg18Ft4KBKrBnfU1hPj8oZTNb5Z4KC/k7HeeD7gakyUIVIUHi2su/k/evCjn/y2uB8pKijl/0ejB4lMeb/Xe5QgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBQAYCQIFABgJAgUAGAkCBSsuN7t8vyg+z717dj/+mM8vDxoKgCPB4GCFb0E+sV/K6oQgUITIFCwoo9AH6dCBApNgEDBlpNr3dOP/68IFJoGgYItCBQmDAIFWxAoTBgECrbsC/Teb4677ujZTxZ/v7n1y9GvFj/vLl5ZmXFfkct7dT9593T3v24f7OD2QpQnH81/cOHdnRmtfv5M1z155dvH3W/145vdE58u/w/e/PLV+fDf7c8D0oNAwZY9ga6d2R394+m2QE8+2LzUdOHTxbA9gX5R/q+bg3XP7R58dXsuwp9eW93eOdj8589e3vn5zqRKAn198V/nf9+bB6QHgYItuwKdq+rCn+cPN+cP6N5c3N5S4XPzv9yb//zp7Z+vuHvcPTV/dHjy4e5/nd9p8aDx+w/Wxty7/XBhyWe/Wcp52+GLnx/NH3zeu7Z+8Ls3qYJAu6Pfnd5792AekB4ECrbsCHTuppUY5z9duGmjwvnPn94ZsCvQlciWP96611xnT2/++1xwB7cXonx6fbfF7a1JrOw9n8TiOPuTKgn0zeI8ID0IFGzZEejNM5PNbbew1FqUtzc/3xPrwd1WrP7rmc7WGfu35yJc/+DMz5tbT21+07oYsD+pgkDXx9mfB6QHgYItOwI9f+S2dtrB6+nXSwK9vXiF58/bg+b/dfvAix/s397W5s7hzn++EuT+pAoCXd97fx6QHgQKtmx77VxFm79um+37rz5+55muJNDT1UtMT175ZnVz48ctnvh0//b225V2nnLvCfJgUgWBbv4P9uYB6UGgYMueQHcfJJ6L8otnttR3+Mj0y5+tX/1+9+y+fQT65vruN/++QA8euT5OoHvzgPQgULCl1yPQk+XbjS6+/u/fFJ/CL/nqnaVj3zw9fIa+ZP+2xSPQvXlAehAo2NLrd6DrdzGdPuZ3oGfH+rA71+6W+DZBu/fZEeju70B3BPn434FeLwl0ax6QHgQKtuy9Cr955Ha723oV/tx9m1fOd4y3dYjra+WtNLp5TXx1//3b56+27354c1+g+5M6eyi7fvn9LP5gHpAeBAq29Hkf6LlAbxZ/B3pz611O50/8F29rP3t1/M3D24tfiq5MefA+0B2B7k/qbDa3u71HoPvzgPQgULDlsZ9EWn8I6Oh3J99snsIvfrxy1K5A54o7emPxQaVrW78DXR3s3a0n1Hu3l68q/fTb03u/2b0W6b5AC5NafOBo+TH6XYHuzwPSg0DBlr/3Wfjlg7zFx4Uevrr+8bMf7ihyw93jzavrS8MdfBZ+7zPtZx9vunS8da8NBwLdn9TJ5hP0H+7/DnRvHpAeBAq2lK/G9NzmnZRfzG89/e3p8upIizepP+YN9icfXVy8AXN9t62rMS1eET+/ONLO7YUoF48+u/OrNZ39fPW3s3c37U1qda2mNwqvwu/OA9KDQGGqcN1PMAeBwlRBoGAOAoWpgkDBHAQKUwWBgjkIFKYKAgVzEChMFQQK5iBQAICRIFAAgJEgUACAkSBQAICRIFAAgJEgUACAkSBQAICRIFAAgJEgUACAkSBQAICRIFAAgJEgUACAkSBQAICRIFAAgJH8f3sRQDrWKdCbAAAAAElFTkSuQmCC" class="img-fluid figure-img" alt="Histogram of total sleep hours from about 3 to 10 hours. The bars form a roughly symmetric, bell-shaped curve centered near 6.3 hours. At the far left, the bar at 3.2 hours, the lowest value, spikes well above the bars next to it." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sleep-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure 1: Distribution of total sleep hours for all 8,500 simulated people. Source: Talwar, Kaggle.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>sleep_q1 <span class="ot">&lt;-</span> <span class="fu">quantile</span>(sleep_clean<span class="sc">$</span>total_sleep_hours, <span class="fl">0.25</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>sleep_q3 <span class="ot">&lt;-</span> <span class="fu">quantile</span>(sleep_clean<span class="sc">$</span>total_sleep_hours, <span class="fl">0.75</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sleep_iqr <span class="ot">&lt;-</span> <span class="fu">IQR</span>(sleep_clean<span class="sc">$</span>total_sleep_hours)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>n_outliers <span class="ot">&lt;-</span> <span class="fu">sum</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  sleep_clean<span class="sc">$</span>total_sleep_hours <span class="sc">&lt;</span> sleep_q1 <span class="sc">-</span> <span class="fl">1.5</span> <span class="sc">*</span> sleep_iqr <span class="sc">|</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    sleep_clean<span class="sc">$</span>total_sleep_hours <span class="sc">&gt;</span> sleep_q3 <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> sleep_iqr</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>min_sleep <span class="ot">&lt;-</span> <span class="fu">min</span>(sleep_clean<span class="sc">$</span>total_sleep_hours)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>n_at_min <span class="ot">&lt;-</span> <span class="fu">sum</span>(sleep_clean<span class="sc">$</span>total_sleep_hours <span class="sc">==</span> min_sleep)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Shape.</strong> <a href="#fig-sleep-hist" class="quarto-xref">Figure 1</a> shows that total sleep is roughly symmetric and bell-shaped. <strong>Center.</strong> The mean is 6.27 hours and the median is 6.33 hours; because they are so close, the distribution is not noticeably skewed. <strong>Spread.</strong> The standard deviation is 1.45 hours, and the middle half of people sleep between 5.24 and 7.35 hours.</p>
+<p><strong>Unusual values.</strong> Using the 1.5 × IQR rule, there are 0 outliers. The one unusual feature is a spike at the lowest value: 242 people have exactly 3.2 hours, far more than any nearby value. This looks like a minimum built into the simulation rather than a data error, so we keep these rows, but it means the simulation never produces less sleep than this.</p>
+<p>Next we compare groups. <a href="#tbl-group-summary" class="quarto-xref">Table 3</a> combines the three summaries our <code>summarise_sleep()</code> function made in the Wrangling section.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>group_summary <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  sleep_by_chronotype <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Factor =</span> <span class="st">&quot;Chronotype&quot;</span>, <span class="at">Group =</span> <span class="fu">as.character</span>(chronotype)),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  sleep_by_app <span class="sc">|&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Factor =</span> <span class="st">&quot;Bedtime app&quot;</span>, <span class="at">Group =</span> <span class="fu">as.character</span>(primary_bedtime_app)),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  sleep_by_filter <span class="sc">|&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">Factor =</span> <span class="st">&quot;Blue-light filter&quot;</span>, <span class="at">Group =</span> <span class="fu">as.character</span>(filter_group))</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Factor, Group, n, mean_sleep, sd_sleep)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  group_summary,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Factor&quot;</span>, <span class="st">&quot;Group&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;Mean sleep (hours)&quot;</span>, <span class="st">&quot;SD (hours)&quot;</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-group-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-group-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 3: Total sleep hours by chronotype, bedtime app and blue-light filter
+</figcaption>
+<div aria-describedby="tbl-group-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 32%">
+<col style="width: 6%">
+<col style="width: 24%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Factor</th>
+<th style="text-align: left;">Group</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Mean sleep (hours)</th>
+<th style="text-align: right;">SD (hours)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Chronotype</td>
+<td style="text-align: left;">Morning Lark</td>
+<td style="text-align: right;">2165</td>
+<td style="text-align: right;">7.38</td>
+<td style="text-align: right;">1.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chronotype</td>
+<td style="text-align: left;">Intermediate</td>
+<td style="text-align: right;">3880</td>
+<td style="text-align: right;">6.44</td>
+<td style="text-align: right;">1.17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chronotype</td>
+<td style="text-align: left;">Night Owl</td>
+<td style="text-align: right;">2455</td>
+<td style="text-align: right;">5.01</td>
+<td style="text-align: right;">1.05</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">TikTok / Reels</td>
+<td style="text-align: right;">2198</td>
+<td style="text-align: right;">6.17</td>
+<td style="text-align: right;">1.47</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">Instagram / Reddit</td>
+<td style="text-align: right;">1630</td>
+<td style="text-align: right;">6.21</td>
+<td style="text-align: right;">1.45</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">YouTube</td>
+<td style="text-align: right;">1928</td>
+<td style="text-align: right;">6.30</td>
+<td style="text-align: right;">1.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">Streaming (Netflix/Hulu)</td>
+<td style="text-align: right;">1301</td>
+<td style="text-align: right;">6.36</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">Messaging / Chat</td>
+<td style="text-align: right;">847</td>
+<td style="text-align: right;">6.33</td>
+<td style="text-align: right;">1.46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bedtime app</td>
+<td style="text-align: left;">News / Reading</td>
+<td style="text-align: right;">596</td>
+<td style="text-align: right;">6.38</td>
+<td style="text-align: right;">1.38</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Blue-light filter</td>
+<td style="text-align: left;">Filter off</td>
+<td style="text-align: right;">4524</td>
+<td style="text-align: right;">6.21</td>
+<td style="text-align: right;">1.46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Blue-light filter</td>
+<td style="text-align: left;">Filter on</td>
+<td style="text-align: right;">3976</td>
+<td style="text-align: right;">6.33</td>
+<td style="text-align: right;">1.43</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The biggest differences are by chronotype: Morning Larks average 7.38 hours, while Night Owls average 5.01 hours. The six apps are much closer together, from 6.17 to 6.38 hours. People with the filter on average 6.33 hours, compared with 6.21 hours with it off. The standard deviations are similar across groups (about 1 to 1.5 hours), and every group has at least 596 people. The Analysis section tests whether these differences are larger than chance.</p>
 </section>
 <section id="analysis" class="level2">
 <h2 class="anchored" data-anchor-id="analysis">Analysis</h2>

@@ -213,7 +213,107 @@ glimpse(sleep_clean)
 
 
 ## Exploring
+Before testing anything, we look at the outcome, total sleep hours, for
+everyone together and then by group.
 
+```{r}
+#| label: tbl-overall-summary
+#| tbl-cap: "Summary statistics for total sleep hours (all people)"
+
+overall_summary <- sleep_clean |>
+  summarise(
+    n = n(),
+    Mean = mean(total_sleep_hours),
+    Median = median(total_sleep_hours),
+    SD = sd(total_sleep_hours),
+    IQR = IQR(total_sleep_hours),
+    Min = min(total_sleep_hours),
+    Max = max(total_sleep_hours)
+  )
+
+kable(overall_summary, digits = 2)
+```
+
+```{r}
+#| label: fig-sleep-hist
+#| fig-cap: "Distribution of total sleep hours for all 8,500 simulated people. Source: Talwar, Kaggle."
+#| fig-alt: "Histogram of total sleep hours from about 3 to 10 hours. The bars form a roughly symmetric, bell-shaped curve centered near 6.3 hours. At the far left, the bar at 3.2 hours, the lowest value, spikes well above the bars next to it."
+
+ggplot(sleep_clean, aes(x = total_sleep_hours)) +
+  geom_histogram(binwidth = 0.25, fill = "skyblue", color = "white") +
+  labs(
+    x = "Total sleep hours",
+    y = "Number of people"
+  ) +
+  theme_minimal()
+```
+
+```{r}
+#| label: outlier-check
+
+sleep_q1 <- quantile(sleep_clean$total_sleep_hours, 0.25)
+sleep_q3 <- quantile(sleep_clean$total_sleep_hours, 0.75)
+sleep_iqr <- IQR(sleep_clean$total_sleep_hours)
+
+n_outliers <- sum(
+  sleep_clean$total_sleep_hours < sleep_q1 - 1.5 * sleep_iqr |
+    sleep_clean$total_sleep_hours > sleep_q3 + 1.5 * sleep_iqr
+)
+
+min_sleep <- min(sleep_clean$total_sleep_hours)
+n_at_min <- sum(sleep_clean$total_sleep_hours == min_sleep)
+```
+
+**Shape.** @fig-sleep-hist shows that total sleep is roughly symmetric and
+bell-shaped. **Center.** The mean is
+`r round(overall_summary$Mean, 2)` hours and the median is
+`r round(overall_summary$Median, 2)` hours; because they are so close, the
+distribution is not noticeably skewed. **Spread.** The standard deviation is
+`r round(overall_summary$SD, 2)` hours, and the middle half of people sleep
+between `r round(sleep_q1, 2)` and `r round(sleep_q3, 2)` hours.
+
+**Unusual values.** Using the 1.5 × IQR rule, there are `r n_outliers`
+outliers. The one unusual feature is a spike at the lowest value: `r n_at_min`
+people have exactly `r min_sleep` hours, far more than any nearby value. This
+looks like a minimum built into the simulation rather than a data error, so we
+keep these rows, but it means the simulation never produces less sleep than
+this.
+
+Next we compare groups. @tbl-group-summary combines the three summaries our
+`summarise_sleep()` function made in the Wrangling section.
+
+```{r}
+#| label: tbl-group-summary
+#| tbl-cap: "Total sleep hours by chronotype, bedtime app and blue-light filter"
+
+group_summary <- bind_rows(
+  sleep_by_chronotype |>
+    mutate(Factor = "Chronotype", Group = as.character(chronotype)),
+  sleep_by_app |>
+    mutate(Factor = "Bedtime app", Group = as.character(primary_bedtime_app)),
+  sleep_by_filter |>
+    mutate(Factor = "Blue-light filter", Group = as.character(filter_group))
+) |>
+  select(Factor, Group, n, mean_sleep, sd_sleep)
+
+kable(
+  group_summary,
+  digits = 2,
+  col.names = c("Factor", "Group", "n", "Mean sleep (hours)", "SD (hours)")
+)
+```
+
+The biggest differences are by chronotype: Morning Larks average
+`r round(sleep_by_chronotype$mean_sleep[1], 2)` hours, while Night Owls average
+`r round(sleep_by_chronotype$mean_sleep[3], 2)` hours. The six apps are much
+closer together, from
+`r round(min(sleep_by_app$mean_sleep), 2)` to
+`r round(max(sleep_by_app$mean_sleep), 2)` hours. People with the filter on
+average `r round(sleep_by_filter$mean_sleep[2], 2)` hours, compared with
+`r round(sleep_by_filter$mean_sleep[1], 2)` hours with it off. The standard
+deviations are similar across groups (about 1 to 1.5 hours), and every group
+has at least `r min(group_summary$n)` people. The Analysis section tests
+whether these differences are larger than chance.
 
 
 ## Analysis
